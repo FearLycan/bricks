@@ -845,7 +845,7 @@ return [
     'Cookies' => '',
     'We use essential cookies (session, security token, language choice) as well as analytics and advertising cookies from Google. You can block or delete cookies in your browser settings; the site works without analytics and advertising cookies.' => '',
     'Affiliate links' => '',
-    'Some links to stores are affiliate links. When you click one and make a purchase, the store or affiliate network (for example Rakuten Advertising or Tradedoubler) may set its own cookie to attribute the sale, and we may earn a commission. This does not change the price you pay. The store\'s own privacy policy applies once you leave BrickAtlas.' => '',
+    'Some links to stores are affiliate links. When you click one and make a purchase, the store or affiliate network (for example Rakuten Advertising) may set its own cookie to attribute the sale, and we may earn a commission. This does not change the price you pay. The store\'s own privacy policy applies once you leave BrickAtlas.' => '',
     'Legal basis and sharing' => '',
     'Your rights' => '',
     'Under the GDPR you have the right to access, correct, delete or restrict processing of your data, to object to processing, and to data portability. To exercise these rights, contact us through the {contact}. You may also lodge a complaint with the Polish data protection authority (Prezes Urzędu Ochrony Danych Osobowych, uodo.gov.pl) or your local supervisory authority.' => '',
