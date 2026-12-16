@@ -35,7 +35,7 @@ $sections = [
         T::tr('We use essential cookies (session, security token, language choice) as well as analytics and advertising cookies from Google. You can block or delete cookies in your browser settings; the site works without analytics and advertising cookies.'),
     ],
     T::tr('Affiliate links') => [
-        T::tr('Some links to stores are affiliate links. When you click one and make a purchase, the store or affiliate network (for example Rakuten Advertising or Tradedoubler) may set its own cookie to attribute the sale, and we may earn a commission. This does not change the price you pay. The store\'s own privacy policy applies once you leave BrickAtlas.'),
+        T::tr('Some links to stores are affiliate links. When you click one and make a purchase, the store or affiliate network (for example Rakuten Advertising) may set its own cookie to attribute the sale, and we may earn a commission. This does not change the price you pay. The store\'s own privacy policy applies once you leave BrickAtlas.'),
     ],
     T::tr('Legal basis and sharing') => [
         T::tr('We process data to answer your messages and run your account (performance of a service), and to keep the site working and secure (our legitimate interest). We do not sell personal data. We share it only with the providers we use: hosting (MyDevil, Poland), Google (analytics and ads) and, when you click an affiliate link, the store or network behind it.'),
