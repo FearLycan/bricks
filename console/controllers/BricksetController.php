@@ -46,7 +46,11 @@ class BricksetController extends Controller
     {
         $this->client = new Client([
             'baseUrl'       => 'https://brickset.com/api/v3.asmx',
-            'requestConfig' => ['options' => ['timeout' => 30]],
+            // An honest User-Agent: Brickset sits behind Cloudflare, which rejects requests without one.
+            'requestConfig' => [
+                'options' => ['timeout' => 30],
+                'headers' => ['User-Agent' => 'BrickAtlas/1.0 (+https://brickatlas.shop)'],
+            ],
         ]);
         $this->cache = Yii::$app->cache;
         parent::__construct($id, $module, $config);
