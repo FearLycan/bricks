@@ -113,6 +113,7 @@ class SitemapController extends Controller
             ['/lego/advent-calendars', 'weekly',  '0.7'],
             ['/lego/releases',         'weekly',  '0.7'],
             ['/lego/largest',          'weekly',  '0.7'],
+            ['/lego/price-per-piece',  'weekly',  '0.7'],
             ['/lego/gifts-for-kids',   'weekly',  '0.6'],
             ['/lego/gifts-for-tweens', 'weekly',  '0.6'],
             ['/lego/gifts-for-teens',  'weekly',  '0.6'],
@@ -141,6 +142,10 @@ class SitemapController extends Controller
 
         foreach (array_keys(\common\components\SetCollections::COLLECTIONS) as $key) {
             $static[] = ['/lego/collections/' . $key, 'weekly', '0.7'];
+        }
+
+        foreach (array_keys(\common\components\BestValueSets::RANKINGS) as $key) {
+            $static[] = ['/lego/price-per-piece/' . $key, 'weekly', '0.6'];
         }
 
         foreach (array_keys(\common\components\LargestSets::RANKINGS) as $key) {

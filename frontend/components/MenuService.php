@@ -38,7 +38,7 @@ final class MenuService
         }
 
         $items[] = $this->item(T::tr('Collections'), ['/lego/lego/collections'], 'ph ph-buildings');
-        $items[] = $this->item(T::tr('Largest sets'), ['/lego/lego/largest'], 'ph ph-diamond');
+        $items[] = $this->item(T::tr('Rankings'), ['/lego/lego/largest'], 'ph ph-diamond');
         $items[] = $this->item(T::tr('Exclusive'), ['/lego/exclusive'], 'ph ph-diamond');
         $items[] = $this->item(T::tr('Retiring Soon'), ['/lego/retiring-soon'], 'ph ph-hourglass-medium');
         $items[] = $this->item(T::tr('For Adults (18+)'), ['/lego/for-adults'], 'ph ph-user');
