@@ -226,8 +226,14 @@ class BricksetController extends Controller
             return ExitCode::UNAVAILABLE;
         }
         $id = (string)($import->data['id'] ?? '');
+        if ($id === '') {
+            $this->stdout('Uploaded and queued: ' . ($import->data['note'] ?? 'another import is running') . "\nThat run imports this bundle too. Progress: Activity in the admin panel.\n");
+
+            return ExitCode::OK;
+        }
+        // About 4 s per set (minifigures come from Rebrickable, with pauses), so a year takes 15-20 minutes.
         $this->stdout("Uploaded. Import running on the server as {$id}");
-        for ($i = 0; $i < 120 && $id !== ''; $i++) {
+        for ($i = 0; $i < 360; $i++) {
             sleep(5);
             $status = $server->get('api/brickset/status', ['id' => $id])->send();
             $state = $status->isOk ? (string)($status->data['status'] ?? '') : '';
@@ -246,14 +252,11 @@ class BricksetController extends Controller
     /** Imports bundles sent by brickset/push (started by the push API, also from the panel). */
     public function actionImportBundles(): int
     {
-        $files = glob(Yii::getAlias(self::BUNDLE_DIR) . '/*.json') ?: [];
-        sort($files);
-        if ($files === []) {
-            $this->stdout("No bundles.\n");
-
-            return ExitCode::OK;
-        }
-        foreach ($files as $file) {
+        $done = 0;
+        // Look again after every bundle: one uploaded meanwhile cannot start a run of its own.
+        while (($files = glob(Yii::getAlias(self::BUNDLE_DIR) . '/*.json') ?: []) !== []) {
+            sort($files);
+            $file = $files[0];
             $bundle = Json::decode((string)file_get_contents($file));
             $sets = (array)($bundle['sets'] ?? []);
             $this->stdout(basename($file) . ': ' . count($sets) . " sets\n");
@@ -264,6 +267,18 @@ class BricksetController extends Controller
                 $this->relay = null;
                 @unlink($file);
             }
+            $done++;
+            clearstatcache();
+            if (is_file($file)) {
+                $this->stderr("Cannot delete {$file}, stopping.\n");
+
+                return ExitCode::IOERR;
+            }
+        }
+        if ($done === 0) {
+            $this->stdout("No bundles.\n");
+
+            return ExitCode::OK;
         }
         (new ThemeController(Yii::$app->controller->id, Yii::$app))->actionRecountSets();
         (new TagController(Yii::$app->controller->id, Yii::$app))->actionRecountSets();
