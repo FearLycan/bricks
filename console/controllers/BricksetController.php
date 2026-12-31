@@ -44,7 +44,10 @@ class BricksetController extends Controller
 
     public function __construct($id, $module, $config = [])
     {
-        $this->client = new Client(['baseUrl' => 'https://brickset.com/api/v3.asmx']);
+        $this->client = new Client([
+            'baseUrl'       => 'https://brickset.com/api/v3.asmx',
+            'requestConfig' => ['options' => ['timeout' => 30]],
+        ]);
         $this->cache = Yii::$app->cache;
         parent::__construct($id, $module, $config);
     }
@@ -94,6 +97,13 @@ class BricksetController extends Controller
                 }
             } while (count($sets) >= self::PAGE_SIZE && $page <= self::MAX_PAGES && !$this->samePageAgain($sets));
         } catch (Exception $e) {
+            if (self::isConnectionError($e)) {
+                // Brickset down or slow: the next run (4 h) tries again, health/check notices days.
+                $this->stdout($e->getMessage() . "\n");
+                Yii::warning($e->getMessage(), __METHOD__);
+
+                return ExitCode::OK;
+            }
             if (!self::isLimitError($e)) {
                 throw $e;
             }
@@ -115,8 +125,7 @@ class BricksetController extends Controller
      */
     public function actionUsage(): int
     {
-        $response = $this->client->createRequest()->setUrl('getKeyUsageStats')
-            ->setData(['apiKey' => Yii::$app->params['brickset.apiKey']])->setMethod('GET')->send();
+        $response = $this->send('getKeyUsageStats', ['apiKey' => Yii::$app->params['brickset.apiKey']], 'POST');
         $data = $response->isOk ? $response->getData() : [];
         if (($data['status'] ?? '') !== 'success') {
             $this->stderr('Brickset: ' . $response->getContent() . "\n");
@@ -409,16 +418,15 @@ class BricksetController extends Controller
         return $date->format('Y-m-d');
     }
 
-    private function sendRequest(string $url, array $data = [], string $method = 'GET'): array
+    /**
+     * POST, so the key, hash and password travel in the body and never end up in a URL
+     * (an exception message with the URL used to put them in the log table and error mails).
+     */
+    private function sendRequest(string $url, array $data = [], string $method = 'POST'): array
     {
         $data = array_merge($data, ['userHash' => $this->getUserHash(), 'apiKey' => Yii::$app->params['brickset.apiKey']]);
 
-        $request = $this->client->createRequest()
-            ->setUrl($url)
-            ->setData($data)
-            ->setMethod($method);
-
-        $response = $request->send();
+        $response = $this->send($url, $data, $method);
 
         if ($response->isOk) {
             $data = $response->getData();
@@ -437,16 +445,11 @@ class BricksetController extends Controller
     private function getUserHash(): string
     {
         return $this->cache->getOrSet('brickset-user-hash', function () {
-            $request = $this->client->createRequest()
-                ->setUrl('login')
-                ->setData([
-                    'apiKey'   => Yii::$app->params['brickset.apiKey'],
-                    'username' => Yii::$app->params['brickset.username'],
-                    'password' => Yii::$app->params['brickset.password'],
-                ])
-                ->setMethod('GET');
-
-            $response = $request->send();
+            $response = $this->send('login', [
+                'apiKey'   => Yii::$app->params['brickset.apiKey'],
+                'username' => Yii::$app->params['brickset.username'],
+                'password' => Yii::$app->params['brickset.password'],
+            ], 'POST');
 
             if ($response->isOk && isset($response->getData()['hash'])) {
                 return $response->getData()['hash'];
@@ -454,5 +457,25 @@ class BricksetController extends Controller
 
             throw new Exception("There was problem with brickset login: {$response->getContent()}");
         }, self::HASH_TTL);
+    }
+
+    /** Sends the request; a network failure becomes an exception without the URL or the data. */
+    private function send(string $url, array $data, string $method): \yii\httpclient\Response
+    {
+        try {
+            return $this->client->createRequest()->setUrl($url)->setData($data)->setMethod($method)->send();
+        } catch (\yii\httpclient\Exception $e) {
+            throw new Exception("Brickset {$url}: connection failed (" . self::stripUrls($e->getMessage()) . ')');
+        }
+    }
+
+    private static function stripUrls(string $message): string
+    {
+        return trim((string)preg_replace('~https?://\S+~i', '[url]', $message));
+    }
+
+    private static function isConnectionError(Throwable $e): bool
+    {
+        return str_contains($e->getMessage(), 'connection failed');
     }
 }
