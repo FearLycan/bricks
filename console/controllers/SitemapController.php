@@ -138,6 +138,11 @@ class SitemapController extends Controller
             $static[] = ['/lego/releases/' . $month, $past ? 'monthly' : 'daily', $past ? '0.5' : '0.8', $info['updated']];
         }
 
+        foreach (\common\components\RetirementCalendar::years() as $year => $info) {
+            $past = $year < (int)date('Y');
+            $static[] = ['/lego/retiring/' . $year, $past ? 'monthly' : 'daily', $past ? '0.5' : '0.8', $info['updated']];
+        }
+
         foreach ($static as $entry) {
             [$path, $changefreq, $priority] = $entry;
             yield [

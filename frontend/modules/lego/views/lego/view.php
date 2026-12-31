@@ -245,7 +245,10 @@ $queueOfferImportModalUrl = Url::to(['/management/queue-offer-import-modal', 'se
                         <span class="label"><?= T::tr('Exit date') ?></span>
                         <span class="value">
                             <?php if ($model->exit_date !== null): ?>
-                                <?= Html::encode(date('d.m.Y', strtotime($model->exit_date))) ?>
+                                <?php $exitDate = Html::encode(date('d.m.Y', strtotime($model->exit_date))); $exitYear = (int)substr((string)$model->exit_date, 0, 4); ?>
+                                <?= \common\components\RetirementCalendar::has($exitYear)
+                                        ? Html::a($exitDate, ['/lego/lego/retiring-year', 'year' => $exitYear], ['class' => 'text-decoration-none text-body'])
+                                        : $exitDate ?>
                             <?php else: ?>
                                 -
                             <?php endif; ?>

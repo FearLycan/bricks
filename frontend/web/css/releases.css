@@ -77,6 +77,10 @@
     display: block;
 }
 
+.release-highlights .set-card-image {
+    width: 100%;
+}
+
 .release-highlight-facts {
     display: flex;
     flex-wrap: wrap;
@@ -295,5 +299,84 @@
 
     .release-banner-sets a:nth-child(n+3) {
         display: none;
+    }
+}
+
+/* Retirements by year (/lego/retiring/2027) */
+.retiring-when {
+    display: inline-block;
+    padding: 2px 10px;
+    border-radius: 20px;
+    font-size: .78rem;
+    font-weight: 700;
+}
+
+.retiring-when--07 {
+    background: #fde4e1;
+    color: #9b1c13;
+}
+
+.retiring-when--12 {
+    background: #eef0f3;
+    color: #475066;
+}
+
+.retiring-filter,
+.retiring-filter > span {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .5rem;
+}
+
+.retiring-filter {
+    margin-bottom: 1rem;
+}
+
+.retiring-filter button {
+    padding: .4rem .95rem;
+    border: 1px solid #cfd3de;
+    border-radius: 999px;
+    background: #fff;
+    color: #1b1f3b;
+    font-weight: 600;
+}
+
+.retiring-filter button[aria-pressed="true"] {
+    border-color: #1b1f3b;
+    background: #1b1f3b;
+    color: #fff;
+}
+
+.retiring-filter small {
+    opacity: .75;
+}
+
+.retiring-filter[hidden],
+.release-jump [hidden],
+.release-theme[hidden] {
+    display: none;
+}
+
+.retiring-table th:nth-child(5) { width: 170px; }
+
+.retiring-years {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .5rem;
+    margin-bottom: 1.5rem;
+}
+
+@media (max-width: 575.98px) {
+    .retiring-table th:nth-child(5) { width: 104px; }
+
+    .retiring-when {
+        padding: 2px 8px;
+        font-size: .7rem;
+    }
+
+    .retiring-table td:last-child {
+        white-space: normal;
     }
 }
