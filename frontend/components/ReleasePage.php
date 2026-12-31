@@ -3,15 +3,11 @@
 namespace frontend\components;
 
 use common\models\Set;
-use Yii;
 use yii\helpers\Html;
 
 /** Texts, prices and labels of the monthly release pages (data: common\components\ReleaseCalendar). */
 final class ReleasePage
 {
-    /** Languages whose readers see LEGO.com Germany prices in euros; the others get US dollars. */
-    private const EURO_LANGUAGES = ['pl', 'de', 'fr', 'es', 'it'];
-
     /** "January 2027"; month names are lower case in Polish, French, Spanish and Italian. */
     public static function monthName(string $month, bool $capital = false): string
     {
@@ -22,7 +18,7 @@ final class ReleasePage
 
     public static function isEuro(): bool
     {
-        return in_array(strtolower(substr((string)Yii::$app->language, 0, 2)), self::EURO_LANGUAGES, true);
+        return Set::showsEuroPrices();
     }
 
     /** One currency for the whole page: a set without a price in it shows none. */

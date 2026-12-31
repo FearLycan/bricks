@@ -384,13 +384,13 @@ class SearchWizardHash extends ActiveRecord
         }
 
         if (!empty($filters['price_min'])) {
-            $query->andWhere(['>=', '{{%set}}.price', (int)$filters['price_min']]);
+            $query->andWhere(['>=', new \yii\db\Expression(Set::localPriceSql()), (int)$filters['price_min']]);
         }
         if (!empty($filters['price_max'])) {
             $query->andWhere([
                 'or',
-                ['{{%set}}.price' => null],
-                ['<=', '{{%set}}.price', (int)$filters['price_max']],
+                new \yii\db\Expression(Set::localPriceSql() . ' IS NULL'),
+                ['<=', new \yii\db\Expression(Set::localPriceSql()), (int)$filters['price_max']],
             ]);
         }
 

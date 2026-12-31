@@ -1385,7 +1385,7 @@ return [
     'It was on sale for {months, plural, one{# month} other{# months}}; {theme} sets usually stay on sale for about {typical, plural, one{# month} other{# months}}.' => 'このセットは{months, plural, other{#か月}}販売されました。{theme}シリーズのセットは通常約{typical, plural, other{#か月}}販売されます。',
     '{theme} sets usually stay on sale for about {months, plural, one{# month} other{# months}}.' => '{theme}シリーズのセットは通常約{months, plural, other{#か月}}販売されます。',
     'Minifigures: {count} (typical for {theme}: {typical}).' => 'ミニフィギュア: {count}体（{theme}シリーズの標準: {typical}体）。',
-    'Calculated by BrickAtlas from LEGO list prices (USD) and Brickset dates.' => 'LEGOの定価（USD）とBricksetの日付をもとにBrickAtlasが算出。',
+    'Calculated by BrickAtlas from LEGO list prices and Brickset dates.' => 'LEGOの定価とBricksetの日付をもとにBrickAtlasが算出。',
     'LEGO {theme} {name} ({number}): {pieces, plural, one{# piece} other{# pieces}}, {year}.' => 'LEGO {theme} {name}（{number}）：{pieces, plural, other{#ピース}}、{year}年。',
     'LEGO {theme} {name} ({number}): {pieces, plural, one{# piece} other{# pieces}}, {minifigs, plural, one{# minifigure} other{# minifigures}}, {year}.' => 'LEGO {theme} {name}（{number}）：{pieces, plural, other{#ピース}}、ミニフィギュア{minifigs, plural, other{#体}}、{year}年。',
     'Release: {date}.' => '発売：{date}。',

@@ -363,14 +363,40 @@ class Set extends ActiveRecord
     }
 
     /**
-     * Site language → LEGO.com market whose official price is shown on that
-     * language version. Languages without an entry (or sets without data for
-     * that market) fall back to the US price stored in `set.price`.
+     * Site language → LEGO.com markets whose official price is shown on that
+     * language version, first one with a price wins. Brickset only has Germany for
+     * the euro area, so it stands in for the others. Languages without an entry (or
+     * sets without data) fall back to the US price stored in `set.price`.
      */
-    private const LANGUAGE_RETAIL_COUNTRY = [
-        'pl' => 'PL',
-        'de' => 'DE',
+    private const LANGUAGE_RETAIL_COUNTRIES = [
+        'pl' => ['PL', 'DE'],
+        'de' => ['DE'],
+        'fr' => ['FR', 'DE'],
+        'es' => ['ES', 'DE'],
+        'it' => ['IT', 'DE'],
     ];
+
+    /** Whether this language version shows LEGO list prices in euros (LEGO.com Germany). */
+    public static function showsEuroPrices(): bool
+    {
+        return isset(self::LANGUAGE_RETAIL_COUNTRIES[strtolower(substr((string)(Yii::$app->language ?? 'en'), 0, 2))]);
+    }
+
+    /**
+     * SQL for the list price in cents that this language version shows, for sorting and
+     * filtering: euros with the US price as a fallback, or the US price.
+     *
+     * @param string $table quoted table name or alias of `set` in the query, e.g. "{{%set}}"
+     */
+    public static function localPriceSql(string $table = '{{%set}}'): string
+    {
+        if (!self::showsEuroPrices()) {
+            return "{$table}.[[price]]";
+        }
+
+        return "COALESCE((SELECT sp_l.retail_price_cents FROM {{%set_price}} sp_l WHERE sp_l.set_id = {$table}.[[id]]"
+            . " AND sp_l.country_code = 'DE' AND sp_l.retail_price_cents > 0 LIMIT 1), {$table}.[[price]])";
+    }
 
     /**
      * Official LEGO retail price for the visitor's language version.
@@ -380,9 +406,8 @@ class Set extends ActiveRecord
     public function getLocalRetailPrice(): ?array
     {
         $language = strtolower(substr((string)(Yii::$app->language ?? 'en'), 0, 2));
-        $country = self::LANGUAGE_RETAIL_COUNTRY[$language] ?? null;
 
-        if ($country !== null) {
+        foreach (self::LANGUAGE_RETAIL_COUNTRIES[$language] ?? [] as $country) {
             foreach ($this->setPrices as $setPrice) {
                 if (strtoupper((string)$setPrice->country_code) !== $country || (int)$setPrice->retail_price_cents <= 0) {
                     continue;

@@ -688,7 +688,7 @@ final class GiftGuide
     public static function loadSets(array $numbers): array
     {
         $found = Set::find()
-            ->with(['theme'])
+            ->with(['theme', 'setPrices'])
             ->where(['number' => $numbers, 'status' => StatusEnum::ACTIVE->value])
             ->indexBy('number')
             ->all();

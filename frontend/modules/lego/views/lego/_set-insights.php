@@ -27,9 +27,9 @@ $cards = [];
 if ($ppp !== null) {
     $cards[] = [
         'label'  => T::tr('Price per piece'),
-        'value'  => Set::formatAmountFromCents($ppp['cents'], 'USD'),
+        'value'  => Set::formatAmountFromCents($ppp['cents'], $ppp['currency']),
         'bar'    => [$ppp['position'], T::tr('cheaper'), T::tr('pricier')],
-        'note'   => T::tr('median in the theme: {value}', ['value' => Set::formatAmountFromCents($ppp['medianCents'], 'USD')]),
+        'note'   => T::tr('median in the theme: {value}', ['value' => Set::formatAmountFromCents($ppp['medianCents'], $ppp['currency'])]),
     ];
 }
 if ($size !== null) {
@@ -115,5 +115,5 @@ if ($minifigs !== null) {
     <?php if ($sentences !== []): ?>
         <p class="lego-insights-text"><?= Html::encode(SetInsights::joinSentences($sentences)) ?></p>
     <?php endif; ?>
-    <div class="lego-insights-source"><?= Html::encode(T::tr('Calculated by BrickAtlas from LEGO list prices (USD) and Brickset dates.')) ?></div>
+    <div class="lego-insights-source"><?= Html::encode(T::tr('Calculated by BrickAtlas from LEGO list prices and Brickset dates.')) ?></div>
 </section>
