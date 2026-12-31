@@ -92,6 +92,10 @@ Narzędzia admina są w backendzie (admin.brickatlas.shop, `backend/modules/admi
 - **Harmonogram** w `console/config/schedule.php`, w crontabie jedna linia `php yii schedule/run`. Nowe zadanie = wpis tam + deploy. Podgląd: `schedule/list`.
 - **Alerty**: `health/check` co godzinę (Brickset, sitemap, zakresy BotGuard, fala błędów w tabeli `log`, zadania harmonogramu) i maile o błędach PHP max 1 na 15 min (`ThrottledEmailTarget`). Adresat: `alerts.email` w `common/config/params-local.php` (puste = wyłączone).
 
+## Brickset z innej maszyny (push)
+
+Od 31.12.2026 Cloudflare odrzuca zapytania z serwera do brickset.com (403). Obejście bez proxy: `php yii brickset/push [--days=2]` uruchamiane lokalnie (tam gdzie Brickset odpowiada) pobiera zmienione zestawy, pyta serwer `POST /api/brickset/needs`, które potrzebują zdjęć/instrukcji, dociąga je i wysyła `POST /api/brickset/import`; serwer zapisuje paczkę w `console/runtime/brickset-bundles` i w tle odpala `brickset/import-bundles` (ta sama logika co sync, odpowiedzi API z paczki). Token: `brickset.pushToken` (≥32 znaki) w `frontend/config/params-local.php` na serwerze i w `common/config/params-local.php` lokalnie (+ `brickset.*`). Pusty token = API wyłączone (404). `frontend/controllers/BricksetPushController`, `common/components/brickset/BricksetMedia`.
+
 ## Kliknięcia w sklepy
 
 `js/offer-tracking.js` przy kliknięciu „View offer” (`a.lego-offer-action`, `data-offer-id`) i „Check official LEGO price” (`a.lego-official-price`, `data-set-id`) wysyła `navigator.sendBeacon('/click')` (`frontend/controllers/ClickController`) oraz GA4 `offer_click`. Zestaw, sklep i cenę bierzemy z bazy. Admini pomijani, boty (UA, BotGuard, obcy referrer, >40/h z jednego połączenia) zapisywane z `is_bot = 1`. Raport: Store clicks w panelu (`/admin/click`). Nowy przycisk do sklepu = te same klasy i atrybuty `data-*`.
