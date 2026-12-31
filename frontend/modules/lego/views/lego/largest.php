@@ -26,18 +26,7 @@ $setUrl = static fn(Set $s): string => LangUrl::to("/lego/{$s->slug}");
 $rankingUrl = static fn(?string $k): string => Url::to($k === null ? ['/lego/lego/largest'] : ['/lego/lego/largest', 'key' => $k]);
 $states = array_map(static fn(Set $s): string => LargestSets::state($s->launch_date, $s->exit_date, (int)$s->year), $sets);
 $buyable = static fn(int $i): bool => $states[$i] === LargestSets::ON_SALE;
-$badge = static function (int $i) use ($sets, $states): string {
-    $set = $sets[$i];
-    [$label, $modifier, $note] = match ($states[$i]) {
-        LargestSets::ON_SALE  => [T::tr('In stores'), 'on', $set->exit_date ? T::tr('until {date}', ['date' => date('m.Y', strtotime((string)$set->exit_date))]) : null],
-        LargestSets::RETIRED  => [T::tr('Retired {year}', ['year' => substr((string)$set->exit_date, 0, 4)]), 'off', null],
-        LargestSets::UPCOMING => [T::tr('From {date}', ['date' => date('d.m.Y', strtotime((string)$set->launch_date))]), 'soon', null],
-        default               => [null, null, null],
-    };
-
-    return $label === null ? '–' : Html::tag('span', Html::encode($label), ['class' => 'largest-state largest-state--' . $modifier])
-        . ($note !== null ? ' ' . Html::tag('small', Html::encode($note), ['class' => 'largest-until']) : '');
-};
+$badge = static fn(int $i): string => ReleasePage::state($sets[$i], $states[$i]);
 $first = $sets[0];
 $firstName = trim((string)$first->name);
 $total = count($sets);

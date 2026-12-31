@@ -2,6 +2,7 @@
 
 namespace frontend\components;
 
+use common\components\LargestSets;
 use common\models\Set;
 use yii\helpers\Html;
 
@@ -48,6 +49,23 @@ final class ReleasePage
         };
 
         return $modifier === null ? $label : Html::tag('span', Html::encode($label), ['class' => 'release-label release-label--' . $modifier]);
+    }
+
+    /** Label for LargestSets::state(): in stores (until when), retired, not out yet. Styles in largest.css. */
+    public static function state(Set $set, string $state, string $unknown = '–'): string
+    {
+        [$label, $modifier, $note] = match ($state) {
+            LargestSets::ON_SALE  => [T::tr('In stores'), 'on', $set->exit_date ? T::tr('until {date}', ['date' => date('m.Y', strtotime((string)$set->exit_date))]) : null],
+            LargestSets::RETIRED  => [T::tr('Retired {year}', ['year' => substr((string)$set->exit_date, 0, 4)]), 'off', null],
+            LargestSets::UPCOMING => [T::tr('From {date}', ['date' => date('d.m.Y', strtotime((string)$set->launch_date))]), 'soon', null],
+            default               => [$unknown, 'off', null],
+        };
+        if ($label === '–') {
+            return $label;
+        }
+
+        return Html::tag('span', Html::encode($label), ['class' => 'largest-state largest-state--' . $modifier])
+            . ($note !== null ? ' ' . Html::tag('small', Html::encode($note), ['class' => 'largest-until']) : '');
     }
 
     /** "42243-8" for numbered variants, plain number otherwise. */

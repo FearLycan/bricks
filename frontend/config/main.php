@@ -202,6 +202,8 @@ return [
                 'lego/new'                                      => 'lego/lego/new',
                 'lego/gifts'                                    => 'lego/lego/gifts',
                 'lego/advent-calendars'                         => 'lego/lego/advent-calendars',
+                'lego/collections'                              => 'lego/lego/collections',
+                'lego/collections/<key:(' . implode('|', array_keys(\common\components\SetCollections::COLLECTIONS)) . ')>' => 'lego/lego/collection',
                 'lego/largest'                                  => 'lego/lego/largest',
                 'lego/largest/<key:(' . implode('|', array_keys(\common\components\LargestSets::RANKINGS)) . ')>' => 'lego/lego/largest',
                 'lego/retiring/<year:20\d{2}>'                  => 'lego/lego/retiring-year',

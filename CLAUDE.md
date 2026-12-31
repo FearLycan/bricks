@@ -103,6 +103,10 @@ Strona roku `/lego/releases/2027` (`ReleaseCalendar::years()`, widok `release-ye
 
 `/lego/largest` i `/lego/largest/<klucz>` (serie w `LargestSets::RANKINGS`, nowa seria = wpis tam): top 25 według liczby elementów, podium + tabela, filtr „tylko w sklepach”. Pomijane: pakiety (numery 66xxx i 7-cyfrowe, „Bundle”), rzeczy niesprzedawane, 40179. Dostępność z dat Brickset (`LargestSets::state`): bez `exit_date` zestaw uchodzi za dostępny 3 lata od rocznika. Linki: menu Kategorie, strona serii, `/lego/big-builds`, sitemapa. Style `css/largest.css`.
 
+## Kolekcje
+
+`/lego/collections/<klucz>` (`SetCollections::COLLECTIONS`: klucz → podseria Brickset; nazwy i opisy w `frontend/components/CollectionPage`): cała kolekcja od najstarszego, przyciski „Mam” (`js-owned-set-toggle`, ta sama lista co „posiadane zestawy”) i pasek postępu; gość widzi zachętę do konta. Hub `/lego/collections` ma `noindex`, dopóki kolekcji jest mniej niż 4. Etykieta dostępności wspólna z rankingami: `ReleasePage::state`. Linki: menu Kategorie, strona zestawu, sitemapa.
+
 ## Wycofania według roku
 
 `/lego/retiring/2027`: tabela na serię, termin w kolumnie, filtr lipiec / grudzień (JS, bez niego widać wszystko). Rok dostaje stronę sam, gdy ma ≥ `RetirementCalendar::MIN_SETS` (200) zestawów z `exit_date`, od `FIRST_YEAR` 2026; poniżej 404. Bez gratisów i dodatków. Po zakończeniu roku teksty same przechodzą na czas przeszły. `common/components/RetirementCalendar`, widok `retiring-year.php`, style w `releases.css`. Linki: `/lego/retiring-soon`, data wycofania na stronie zestawu, sitemapa. Daty są planowane, więc nie pisać „potwierdzone”.

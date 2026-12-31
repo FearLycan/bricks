@@ -35,7 +35,7 @@ class LegoController extends Controller
                         'actions' => [
                             'index', 'view', 'minifig', 'offer-reviews-modal', 'promo', 'new', 'tag',
                             'magazines', 'exclusive', 'retiring-soon', 'audience', 'gift-guide', 'gifts', 'advent-calendars',
-                            'releases', 'release-month', 'release-year', 'retiring-year', 'largest',
+                            'releases', 'release-month', 'release-year', 'retiring-year', 'largest', 'collections', 'collection',
                         ],
                         'roles'   => ['?', '@'],
                     ],
@@ -202,6 +202,28 @@ class LegoController extends Controller
             'calendars' => \frontend\components\AdventCalendars::load($year),
             'daysLeft'  => \frontend\components\AdventCalendars::daysToFirstDoor(),
         ]);
+    }
+
+    /** Collections hub (/lego/collections). */
+    public function actionCollections(): string
+    {
+        $collections = [];
+        foreach (array_keys(\common\components\SetCollections::COLLECTIONS) as $key) {
+            $collections[$key] = \common\components\SetCollections::sets($key);
+        }
+
+        return $this->render('collections', ['collections' => array_filter($collections)]);
+    }
+
+    /** Every set of a collection in order (/lego/collections/winter-village). */
+    public function actionCollection(string $key): string
+    {
+        $sets = isset(\common\components\SetCollections::COLLECTIONS[$key]) ? \common\components\SetCollections::sets($key) : [];
+        if ($sets === []) {
+            $this->notFound();
+        }
+
+        return $this->render('collection', ['key' => $key, 'sets' => $sets]);
     }
 
     /** Top sets by number of pieces: /lego/largest and /lego/largest/star-wars. */
