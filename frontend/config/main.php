@@ -204,6 +204,8 @@ return [
                 'lego/advent-calendars'                         => 'lego/lego/advent-calendars',
                 'lego/collections'                              => 'lego/lego/collections',
                 'lego/collections/<key:(' . implode('|', array_keys(\common\components\SetCollections::COLLECTIONS)) . ')>' => 'lego/lego/collection',
+                'lego/price-per-piece'                          => 'lego/lego/price-per-piece',
+                'lego/price-per-piece/<key:(' . implode('|', array_keys(\common\components\BestValueSets::RANKINGS)) . ')>' => 'lego/lego/price-per-piece',
                 'lego/largest'                                  => 'lego/lego/largest',
                 'lego/largest/<key:(' . implode('|', array_keys(\common\components\LargestSets::RANKINGS)) . ')>' => 'lego/lego/largest',
                 'lego/retiring/<year:20\d{2}>'                  => 'lego/lego/retiring-year',

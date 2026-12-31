@@ -103,6 +103,8 @@ Strona roku `/lego/releases/2027` (`ReleaseCalendar::years()`, widok `release-ye
 
 `/lego/largest` i `/lego/largest/<klucz>` (serie w `LargestSets::RANKINGS`, nowa seria = wpis tam): top 25 według liczby elementów, podium + tabela, filtr „tylko w sklepach”. Pomijane: pakiety (numery 66xxx i 7-cyfrowe, „Bundle”), rzeczy niesprzedawane, 40179. Dostępność z dat Brickset (`LargestSets::state`): bez `exit_date` zestaw uchodzi za dostępny 3 lata od rocznika. Linki: menu Kategorie, strona serii, `/lego/big-builds`, sitemapa. Style `css/largest.css`.
 
+`/lego/price-per-piece[/<klucz>]` (`BestValueSets`): zestawy w sprzedaży, od 200 elementów, od najniższej ceny katalogowej za element; ceny DE w wersjach euro, US w pozostałych, więc kolejność zależy od języka. Bez `exit_date` tylko dwa ostatnie roczniki. Wspólne widoki `_ranking.php` (podium + tabela) i `_ranking-tabs.php`; w menu jedna pozycja „Rankingi”.
+
 ## Kolekcje
 
 `/lego/collections/<klucz>` (`SetCollections::COLLECTIONS`: klucz → podseria Brickset; nazwy i opisy w `frontend/components/CollectionPage`): cała kolekcja od najstarszego, przyciski „Mam” (`js-owned-set-toggle`, ta sama lista co „posiadane zestawy”) i pasek postępu; gość widzi zachętę do konta. Hub `/lego/collections` ma `noindex`, dopóki kolekcji jest mniej niż 4. Etykieta dostępności wspólna z rankingami: `ReleasePage::state`. Linki: menu Kategorie, strona zestawu, sitemapa.

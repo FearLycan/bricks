@@ -6,6 +6,7 @@ use common\enums\StatusEnum;
 use common\models\Set;
 use common\models\Theme;
 use Yii;
+use yii\db\ActiveQuery;
 
 /**
  * Rankings by piece count: /lego/largest (all themes) and /lego/largest/<key>.
@@ -57,14 +58,7 @@ final class LargestSets
     public static function sets(?string $key): array
     {
         $ids = Yii::$app->cache->getOrSet(['largest-sets', 1, (string)$key, self::LIMIT], static function () use ($key): array {
-            $query = Set::find()->alias('s')->select('s.id')
-                ->innerJoin(['t' => Theme::tableName()], 't.id = s.theme_id AND t.status = ' . StatusEnum::ACTIVE->value)
-                ->where(['s.status' => StatusEnum::ACTIVE->value])
-                ->andWhere(['or', ['s.availability' => null], ['not', ['s.availability' => self::EXCLUDED_AVAILABILITY]]])
-                ->andWhere(['not', ['s.number' => self::EXCLUDED_NUMBERS]])
-                // Several sets in one box: 66xxx co-packs, 7-digit product collections, "Bundle", "BIGBOX".
-                ->andWhere(['not', ['regexp', 's.number', '^(66[0-9]{3}|[0-9]{7}|[A-Za-z]+)$']])
-                ->andWhere(['not', ['like', 's.name', 'Bundle']])
+            $query = self::soldSets()->select('s.id')
                 ->orderBy(['s.pieces' => SORT_DESC, 's.id' => SORT_ASC])
                 ->limit(self::LIMIT);
             if ($key !== null) {
@@ -78,6 +72,28 @@ final class LargestSets
             return array_map('intval', $query->column());
         }, self::CACHE_TTL);
 
+        return self::byIds($ids);
+    }
+
+    /** Sets that were sold one by one: no bundles, gifts or parts packs. Aliases: s, t (theme). */
+    public static function soldSets(): ActiveQuery
+    {
+        return Set::find()->alias('s')
+            ->innerJoin(['t' => Theme::tableName()], 't.id = s.theme_id AND t.status = ' . StatusEnum::ACTIVE->value)
+            ->where(['s.status' => StatusEnum::ACTIVE->value])
+            ->andWhere(['or', ['s.availability' => null], ['not', ['s.availability' => self::EXCLUDED_AVAILABILITY]]])
+            ->andWhere(['not', ['s.number' => self::EXCLUDED_NUMBERS]])
+            // Several sets in one box: 66xxx co-packs, 7-digit product collections, "Bundle", "BIGBOX".
+            ->andWhere(['not', ['regexp', 's.number', '^(66[0-9]{3}|[0-9]{7}|[A-Za-z]+)$']])
+            ->andWhere(['not', ['like', 's.name', 'Bundle']]);
+    }
+
+    /**
+     * @param int[] $ids
+     * @return Set[] in the order of $ids
+     */
+    public static function byIds(array $ids): array
+    {
         $sets = $ids === [] ? [] : Set::find()->with(['theme', 'setPrices', 'mainImageRelation'])->where(['id' => $ids])->indexBy('id')->all();
 
         return array_values(array_filter(array_map(static fn(int $id): ?Set => $sets[$id] ?? null, $ids)));

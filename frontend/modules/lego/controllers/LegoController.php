@@ -35,7 +35,7 @@ class LegoController extends Controller
                         'actions' => [
                             'index', 'view', 'minifig', 'offer-reviews-modal', 'promo', 'new', 'tag',
                             'magazines', 'exclusive', 'retiring-soon', 'audience', 'gift-guide', 'gifts', 'advent-calendars',
-                            'releases', 'release-month', 'release-year', 'retiring-year', 'largest', 'collections', 'collection',
+                            'releases', 'release-month', 'release-year', 'retiring-year', 'largest', 'price-per-piece', 'collections', 'collection',
                         ],
                         'roles'   => ['?', '@'],
                     ],
@@ -202,6 +202,20 @@ class LegoController extends Controller
             'calendars' => \frontend\components\AdventCalendars::load($year),
             'daysLeft'  => \frontend\components\AdventCalendars::daysToFirstDoor(),
         ]);
+    }
+
+    /** Sets in stores with the lowest list price per piece: /lego/price-per-piece and /lego/price-per-piece/technic. */
+    public function actionPricePerPiece(?string $key = null): string
+    {
+        if ($key !== null && !isset(\common\components\BestValueSets::RANKINGS[$key])) {
+            $this->notFound();
+        }
+        $ranking = \common\components\BestValueSets::ranking($key, Set::showsEuroPrices());
+        if ($ranking['sets'] === []) {
+            $this->notFound();
+        }
+
+        return $this->render('price-per-piece', ['key' => $key] + $ranking);
     }
 
     /** Collections hub (/lego/collections). */

@@ -22,7 +22,6 @@ use yii\web\View;
 
 $name = $key !== null ? LargestSets::RANKINGS[$key][0] : null;
 $number = static fn(int $n): string => (string)Yii::$app->formatter->asInteger($n);
-$setUrl = static fn(Set $s): string => LangUrl::to("/lego/{$s->slug}");
 $rankingUrl = static fn(?string $k): string => Url::to($k === null ? ['/lego/lego/largest'] : ['/lego/lego/largest', 'key' => $k]);
 $states = array_map(static fn(Set $s): string => LargestSets::state($s->launch_date, $s->exit_date, (int)$s->year), $sets);
 $buyable = static fn(int $i): bool => $states[$i] === LargestSets::ON_SALE;
@@ -80,6 +79,7 @@ $aside = '<div class="advent-countdown"><b>' . Html::encode($number((int)$first-
 ]) ?>
 
 <div class="container gift-guide releases">
+    <?= $this->render('_ranking-tabs', ['active' => 'largest', 'key' => $key]) ?>
     <nav class="gift-hub-chips largest-nav" aria-label="<?= Html::encode(T::tr('Themes')) ?>">
         <a class="gift-hub-chip" href="<?= Html::encode($rankingUrl(null)) ?>"<?= $key === null ? ' aria-current="page"' : '' ?>><?= Html::encode(T::tr('All themes')) ?></a>
         <?php foreach (LargestSets::RANKINGS as $k => [$label]): ?>
@@ -103,52 +103,19 @@ $aside = '<div class="advent-countdown"><b>' . Html::encode($number((int)$first-
         </div>
     <?php endif; ?>
 
-    <div class="largest-podium">
-        <?php foreach (array_slice($sets, 0, 3) as $i => $set): ?>
-            <a class="card" href="<?= Html::encode($setUrl($set)) ?>" data-buyable="<?= $buyable($i) ? 1 : 0 ?>">
-                <span class="largest-rank"><?= $i + 1 ?></span>
-                <img src="<?= Html::encode($set->getDisplayMainImageUrl()) ?>" alt="<?= Html::encode(trim((string)$set->name)) ?>">
-                <span class="card-body">
-                    <span class="set-card-number text-muted"><?= Html::encode($set->theme->name . ' · ' . ReleasePage::number($set)) ?></span>
-                    <b class="largest-name"><?= Html::encode(trim((string)$set->name)) ?></b>
-                    <span class="largest-pieces"><b><?= Html::encode($number((int)$set->pieces)) ?></b> <?= Html::encode(T::tr('pcs')) ?></span>
-                    <span class="largest-row"><span><?= Html::encode(ReleasePage::price($set) ?? '') ?></span><span><?= $badge($i) ?></span></span>
-                </span>
-            </a>
-        <?php endforeach; ?>
-    </div>
-
-    <?php if ($total > 3): ?>
-        <table class="advent-table largest-table">
-            <thead>
-            <tr>
-                <th><span class="visually-hidden"><?= Html::encode(T::tr('Place')) ?></span></th>
-                <th><?= Html::encode(T::tr('Set')) ?></th>
-                <th class="release-num"><?= Html::encode(T::tr('Pieces')) ?></th>
-                <th class="release-num largest-year"><?= Html::encode(T::tr('Set year')) ?></th>
-                <th class="release-num"><?= Html::encode(T::tr('List price')) ?></th>
-                <th><?= Html::encode(T::tr('Availability')) ?></th>
-            </tr>
-            </thead>
-            <tbody>
-            <?php foreach (array_slice($sets, 3, null, true) as $i => $set): ?>
-                <tr data-buyable="<?= $buyable($i) ? 1 : 0 ?>">
-                    <td class="largest-place"><?= $i + 1 ?></td>
-                    <td>
-                        <a class="advent-name" href="<?= Html::encode($setUrl($set)) ?>">
-                            <span class="advent-thumb"><img src="<?= Html::encode($set->getDisplayMainImageUrl()) ?>" alt="" loading="lazy"></span>
-                            <span><b><?= Html::encode(trim((string)$set->name)) ?></b> <small><?= Html::encode(($key === null ? $set->theme->name . ' · ' : '') . ReleasePage::number($set)) ?></small></span>
-                        </a>
-                    </td>
-                    <td class="release-num"><b><?= Html::encode($number((int)$set->pieces)) ?></b></td>
-                    <td class="release-num largest-year"><?= (int)$set->year ?></td>
-                    <td class="release-num"><?= Html::encode(ReleasePage::price($set) ?? '–') ?></td>
-                    <td><?= $badge($i) ?></td>
-                </tr>
-            <?php endforeach; ?>
-            </tbody>
-        </table>
-    <?php endif; ?>
+    <?= $this->render('_ranking', [
+            'sets'      => $sets,
+            'showTheme' => $key === null,
+            'metric'    => static fn(Set $set): array => [$number((int)$set->pieces), T::tr('pcs')],
+            'buyable'   => $buyable,
+            'columns'   => [
+                [T::tr('Pieces'), 'release-num', static fn(Set $set): string => '<b>' . Html::encode($number((int)$set->pieces)) . '</b>'],
+                [T::tr('Set year'), 'release-num largest-year', static fn(Set $set): string => (string)(int)$set->year],
+                [T::tr('List price'), 'release-num', static fn(Set $set): string => Html::encode(ReleasePage::price($set) ?? '–')],
+                [T::tr('Availability'), '', static fn(Set $set, int $i): string => $badge($i)],
+            ],
+            'badge'     => $badge,
+    ]) ?>
 
     <p class="gift-guide-lead mt-3 mb-0">
         <?= Html::encode(ReleasePage::isEuro()
