@@ -35,7 +35,7 @@ class LegoController extends Controller
                         'actions' => [
                             'index', 'view', 'minifig', 'offer-reviews-modal', 'promo', 'new', 'tag',
                             'magazines', 'exclusive', 'retiring-soon', 'audience', 'gift-guide', 'gifts', 'advent-calendars',
-                            'releases', 'release-month', 'retiring-year',
+                            'releases', 'release-month', 'release-year', 'retiring-year',
                         ],
                         'roles'   => ['?', '@'],
                     ],
@@ -227,6 +227,23 @@ class LegoController extends Controller
         return $this->render('releases', [
             'months' => $months,
             'covers' => $ids === [] ? [] : Set::find()->with(['mainImageRelation'])->where(['id' => $ids])->indexBy('id')->all(),
+        ]);
+    }
+
+    /** What is known for a whole year: themes by month (/lego/releases/2027). */
+    public function actionReleaseYear(int $year): string
+    {
+        $years = \common\components\ReleaseCalendar::years();
+        if (!isset($years[$year])) {
+            $this->notFound();
+        }
+        $ids = array_merge($years[$year]['highlights'], array_column($years[$year]['themes'], 'top'));
+
+        return $this->render('release-year', [
+            'year'  => $year,
+            'info'  => $years[$year],
+            'sets'  => Set::find()->with(['theme', 'setPrices', 'mainImageRelation'])->where(['id' => $ids])->indexBy('id')->all(),
+            'years' => array_keys($years),
         ]);
     }
 

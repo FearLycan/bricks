@@ -19,6 +19,25 @@ class ReleaseCalendarTest extends Unit
         verify(array_column(ReleaseCalendar::pickHighlights('2026-05', $sets, 4), 'number'))->equals(['1', '4', '5']);
     }
 
+    public function testYearCountsThemesByMonth(): void
+    {
+        $row = static fn(int $id, string $theme, ?string $date, int $age = 8): array => [
+            'id' => $id, 'number' => (string)$id, 'theme' => $theme, 'theme_slug' => strtolower($theme), 'launch_date' => $date,
+            'age' => $age, 'availability' => 'Retail', 'updated_at' => null, 'created_at' => '2026-12-31 10:00:00',
+        ];
+        $year = ReleaseCalendar::summarizeYear([
+            $row(1, 'Icons', '2027-03-01', 18), $row(2, 'City', '2027-03-01'), $row(3, 'City', '2027-01-01'), $row(4, 'City', null),
+        ]);
+
+        verify($year['count'])->equals(4);
+        verify($year['undated'])->equals(1);
+        verify($year['adults'])->equals(1);
+        verify($year['months'])->same(['01' => 1, '03' => 2]);
+        verify(array_keys($year['themes']))->equals(['City', 'Icons']);
+        verify($year['themes']['City'])->equals(['slug' => 'city', 'count' => 3, 'undated' => 1, 'months' => ['03' => 1, '01' => 1], 'top' => 2]);
+        verify($year['highlights'])->equals([1, 2]);
+    }
+
     public function testHandPickedSetsComeFirst(): void
     {
         $sets = [self::set('10', 'Art'), self::set('42248', 'Technic'), self::set('11391', 'Icons')];

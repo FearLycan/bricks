@@ -284,11 +284,11 @@
     font-size: .75rem;
 }
 
-.release-year {
+.release-theme-head.release-year {
     margin: 2rem 0 .9rem;
 }
 
-.release-year:first-child {
+.release-theme-head.release-year:first-child {
     margin-top: 0;
 }
 
@@ -378,5 +378,101 @@
 
     .retiring-table td:last-child {
         white-space: normal;
+    }
+}
+
+/* Releases of a year (/lego/releases/2027) */
+.release-when {
+    display: inline-block;
+    padding: 2px 10px;
+    border-radius: 20px;
+    background: #e8f1fa;
+    color: #123a6b;
+    font-size: .78rem;
+    font-weight: 700;
+}
+
+.release-months {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+    gap: .75rem;
+}
+
+.release-months a {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: .75rem 1rem;
+    border: 1px solid #cfe0f1;
+    border-radius: 14px;
+    background: #f3f8fd;
+    color: #123a6b;
+    text-decoration: none;
+}
+
+.release-months a:hover {
+    border-color: #1f6fb2;
+}
+
+.release-months b,
+.release-months span {
+    white-space: nowrap;
+}
+
+.release-months span {
+    color: #5b6077;
+    font-size: .9rem;
+}
+
+.release-year-scroll {
+    overflow-x: auto;
+}
+
+.release-year-table th:nth-child(n+2),
+.release-year-table td:nth-child(n+2) {
+    text-align: right;
+}
+
+.release-year-table th a {
+    color: #123a6b;
+}
+
+.release-year-table .advent-name small {
+    display: block;
+    white-space: normal;
+}
+
+.release-year-table--wide th:first-child,
+.release-year-table--wide td:first-child {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    background: #fff;
+}
+
+.release-year-table--wide th:first-child {
+    background: #f6f3ea;
+}
+
+@media (max-width: 575.98px) {
+    .release-months {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .release-months a {
+        flex-direction: column;
+        gap: 0;
+        padding: .6rem .8rem;
+    }
+
+    .release-year-table .advent-thumb,
+    .release-year-table .advent-name small {
+        display: none;
+    }
+
+    .release-year-table td:first-child {
+        white-space: normal;
+        min-width: 110px;
     }
 }

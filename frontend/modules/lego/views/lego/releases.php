@@ -63,7 +63,12 @@ $thisMonth = date('Y-m');
 
 <div class="container gift-hub releases">
     <?php foreach (array_reverse($years) as $year): ?>
-    <h2 class="gift-guide-h2 release-year"><?= Html::encode(T::tr('LEGO releases: {month}', ['month' => $year])) ?></h2>
+    <div class="release-theme-head release-year">
+        <h2 class="gift-guide-h2"><?= Html::encode(T::tr('LEGO releases: {month}', ['month' => $year])) ?></h2>
+        <?php if (\common\components\ReleaseCalendar::hasYear((int)$year)): ?>
+            <a href="<?= Html::encode(Url::to(['/lego/lego/release-year', 'year' => $year])) ?>"><?= Html::encode(T::tr('Whole year by theme')) ?></a>
+        <?php endif; ?>
+    </div>
     <div class="gift-hub-grid">
         <?php foreach ($months as $month => $info): ?>
             <?php if (!str_starts_with((string)$month, $year)) { continue; } ?>

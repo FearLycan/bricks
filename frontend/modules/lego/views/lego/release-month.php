@@ -61,6 +61,10 @@ $this->params['socialDescription'] = $description;
 $this->params['socialImage'] = $highlights !== [] ? $highlights[0]->getDisplayMainImageUrl() : null;
 $this->params['breadcrumbs'][] = ['label' => Helper::getLegoName(), 'url' => ['/lego']];
 $this->params['breadcrumbs'][] = ['label' => T::tr('Releases'), 'url' => ['/lego/lego/releases']];
+$year = (int)substr($month, 0, 4);
+if (ReleaseCalendar::hasYear($year)) {
+    $this->params['breadcrumbs'][] = ['label' => (string)$year, 'url' => ['/lego/lego/release-year', 'year' => $year]];
+}
 $this->params['breadcrumbs'][] = ReleasePage::monthName($month, true);
 $this->params['fullWidth'] = true;
 
