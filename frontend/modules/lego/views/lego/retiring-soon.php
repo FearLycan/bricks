@@ -6,6 +6,8 @@ use frontend\components\Helper;
 use frontend\components\SeoHelper;
 use frontend\components\T;
 use yii\data\ActiveDataProvider;
+use yii\helpers\Html;
+use yii\helpers\Url;
 use yii\web\View;
 
 /**
@@ -28,6 +30,7 @@ $this->params['breadcrumbs'][] = ['label' => Helper::getLegoName(), 'url' => ['/
 $this->params['breadcrumbs'][] = T::tr('Retiring Soon');
 
 $this->params['fullWidth'] = true;
+$this->registerCssFile('@web/css/releases.css', ['depends' => [\frontend\assets\AppAsset::class]]);
 ?>
 
 <?= JsonLdRenderer::render([ItemListSchemaFactory::fromDataProvider($dataProvider)]) ?>
@@ -43,5 +46,13 @@ $this->params['fullWidth'] = true;
 ]) ?>
 
 <div class="container">
+    <?php if (($years = array_keys(\common\components\RetirementCalendar::years())) !== []): ?>
+        <nav class="retiring-years" aria-label="<?= Html::encode(T::tr('Full lists by year')) ?>">
+            <b><?= Html::encode(T::tr('Full lists by year')) ?></b>
+            <?php foreach (array_reverse($years) as $year): ?>
+                <a class="btn btn-sm btn-outline-dark" href="<?= Html::encode(Url::to(['/lego/lego/retiring-year', 'year' => $year])) ?>"><?= $year ?></a>
+            <?php endforeach; ?>
+        </nav>
+    <?php endif; ?>
     <?= $this->render('_list', ['dataProvider' => $dataProvider]) ?>
 </div>

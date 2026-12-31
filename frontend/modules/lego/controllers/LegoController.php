@@ -35,7 +35,7 @@ class LegoController extends Controller
                         'actions' => [
                             'index', 'view', 'minifig', 'offer-reviews-modal', 'promo', 'new', 'tag',
                             'magazines', 'exclusive', 'retiring-soon', 'audience', 'gift-guide', 'gifts', 'advent-calendars',
-                            'releases', 'release-month',
+                            'releases', 'release-month', 'retiring-year',
                         ],
                         'roles'   => ['?', '@'],
                     ],
@@ -201,6 +201,20 @@ class LegoController extends Controller
             'year'      => $year,
             'calendars' => \frontend\components\AdventCalendars::load($year),
             'daysLeft'  => \frontend\components\AdventCalendars::daysToFirstDoor(),
+        ]);
+    }
+
+    /** Every set LEGO retires in a year, by theme (/lego/retiring/2027). */
+    public function actionRetiringYear(int $year): string
+    {
+        if (!\common\components\RetirementCalendar::has($year)) {
+            $this->notFound();
+        }
+
+        return $this->render('retiring-year', [
+            'year'  => $year,
+            'sets'  => \common\components\RetirementCalendar::sets($year),
+            'years' => array_keys(\common\components\RetirementCalendar::years()),
         ]);
     }
 

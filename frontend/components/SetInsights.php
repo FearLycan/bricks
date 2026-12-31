@@ -205,6 +205,16 @@ final class SetInsights
         return (string)Yii::$app->formatter->asDate($date, $pattern);
     }
 
+    /** "31 lipca", "July 31": day and month in the order and case of the page language. */
+    public static function formatDay(string $date): string
+    {
+        static $patterns = [];
+        $language = (string)Yii::$app->language;
+        $patterns[$language] ??= (new \IntlDatePatternGenerator($language))->getBestPattern('dMMMM') ?: 'd MMMM';
+
+        return (string)Yii::$app->formatter->asDate($date, $patterns[$language]);
+    }
+
     /** Sentence separator: none between Japanese sentences, a space elsewhere. */
     public static function joinSentences(array $sentences): string
     {
