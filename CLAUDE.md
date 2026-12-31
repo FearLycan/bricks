@@ -13,6 +13,7 @@ Hosting: MyDevil (FreeBSD). Deploy ręczny (`git pull` na serwerze).
 - Języki: `en` (bez prefiksu), `pl`, `de`, `fr`, `es`, `it`, `ja` — `codemix/localeurls` (`zh` usunięty 11.2026, `/zh/*` → 301 przez `site/legacy-language`),
   lista w `SeoHelper::SUPPORTED_LANGUAGES`, `frontend/config/main.php` i `SitemapController` (trzymaj w sync).
 - Endpointy JSON bez języka dopisz do `ignoreLanguageUrlPatterns` w `frontend/config/main.php`. Modale HTML — nie.
+- Waluta cen katalogowych: pl/de/fr/es/it w **euro** (LEGO.com Niemcy, `set_price` DE; brak ceny = USD), en/ja w USD. Zawsze przez `Set::getLocalRetailPrice()` / `getFormattedLocalRetailPrice()`, w SQL (sortowanie, filtry) `Set::localPriceSql()`. Oferty sklepów i promocje zostają w USD.
 - Ceny w bazie w **centach** (int). Formatowanie: `Set::formatAmountFromCents($cents, $currency)`.
 - Enumy w `common/enums/*` implementują `BaseEnumInterface` (`label()`, `options()` przez `EnumOptionsTrait`).
 - Statusy rekordów: `StatusEnum::ACTIVE` / `INACTIVE`. Zapytania o sety filtrują aktywny temat (`SetSearch::joinActiveTheme`).
@@ -94,7 +95,7 @@ Narzędzia admina są w backendzie (admin.brickatlas.shop, `backend/modules/admi
 
 ## Premiery według miesięcy
 
-`/lego/releases` (lista miesięcy) i `/lego/releases/2027-01`. Strona miesiąca powstaje sama, gdy ma ≥ `ReleaseCalendar::MIN_SETS` (10) zestawów od 30 elementów (bez dodatków do gazetek i promocyjnych), od `FIRST_MONTH` 2026-01; poniżej progu 404. `common/components/ReleaseCalendar` (dane, cache 30 min, `HIGHLIGHTS` = ręcznie wybrane zestawy do „Najciekawsze premiery”), `frontend/components/ReleasePage` (`intro()` = opcjonalny ręczny wstęp, ceny: EUR z DE dla pl/de/fr/es/it, USD dla en/ja). Linki: menu Kategorie, „Zobacz wszystkie” przy Nowościach i Wkrótce na stronie głównej, data premiery na stronie zestawu, sitemapa. Baner na stronie głównej (`_releases-banner.php`) w miejscu sezonowego, gdy nie trwa żadne wydarzenie: do 20. bieżący miesiąc, potem następny, min. `MIN_FEATURED` (20) zestawów; gdy pokazuje przyszły miesiąc, sekcja „Wkrótce” znika. Poradniki na stronie głównej: wszystkie w listopadzie i do 24.12, poza tym dwa + link do `/lego/gifts`.
+`/lego/releases` (lista miesięcy) i `/lego/releases/2027-01`. Strona miesiąca powstaje sama, gdy ma ≥ `ReleaseCalendar::MIN_SETS` (10) zestawów od 30 elementów (bez dodatków do gazetek i promocyjnych), od `FIRST_MONTH` 2026-01; poniżej progu 404. `common/components/ReleaseCalendar` (dane, cache 30 min, `HIGHLIGHTS` = ręcznie wybrane zestawy do „Najciekawsze premiery”), `frontend/components/ReleasePage` (`intro()` = opcjonalny ręczny wstęp, ceny jak w reszcie serwisu, patrz niżej). Linki: menu Kategorie, „Zobacz wszystkie” przy Nowościach i Wkrótce na stronie głównej, data premiery na stronie zestawu, sitemapa. Baner na stronie głównej (`_releases-banner.php`) w miejscu sezonowego, gdy nie trwa żadne wydarzenie: do 20. bieżący miesiąc, potem następny, min. `MIN_FEATURED` (20) zestawów; gdy pokazuje przyszły miesiąc, sekcja „Wkrótce” znika. Poradniki na stronie głównej: wszystkie w listopadzie i do 24.12, poza tym dwa + link do `/lego/gifts`.
 
 ## Brickset z innej maszyny (push)
 

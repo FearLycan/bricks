@@ -1389,7 +1389,7 @@ return [
     'It was on sale for {months, plural, one{# month} other{# months}}; {theme} sets usually stay on sale for about {typical, plural, one{# month} other{# months}}.' => '',
     '{theme} sets usually stay on sale for about {months, plural, one{# month} other{# months}}.' => '',
     'Minifigures: {count} (typical for {theme}: {typical}).' => '',
-    'Calculated by BrickAtlas from LEGO list prices (USD) and Brickset dates.' => '',
+    'Calculated by BrickAtlas from LEGO list prices and Brickset dates.' => '',
     'LEGO {theme} {name} ({number}): {pieces, plural, one{# piece} other{# pieces}}, {year}.' => '',
     'LEGO {theme} {name} ({number}): {pieces, plural, one{# piece} other{# pieces}}, {minifigs, plural, one{# minifigure} other{# minifigures}}, {year}.' => '',
     'Release: {date}.' => '',

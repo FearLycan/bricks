@@ -231,6 +231,10 @@ class SetSearch extends Set
 
     private function buildQuery($query): ActiveDataProvider
     {
+        if (Set::showsEuroPrices()) {
+            $query->with(['setPrices']); // one query instead of one per card
+        }
+
         return new ActiveDataProvider([
             'query'      => $query,
             //'sort'  => ['defaultOrder' => ['year' => SORT_DESC, 'id' => SORT_ASC]], //moved to getSortOptions()
@@ -291,12 +295,15 @@ class SetSearch extends Set
 
     private function applySortOption($query): void
     {
+        // The list price this language version shows (euros or US dollars).
+        $price = Set::localPriceSql((string)array_key_first($query->getTablesUsedInFrom()));
+
         switch ($this->sort_option) {
             case 'price_asc':
-                $query->orderBy(new Expression('price IS NULL ASC, price ASC, id ASC'));
+                $query->orderBy(new Expression("{$price} IS NULL ASC, {$price} ASC, id ASC"));
                 break;
             case 'price_desc':
-                $query->orderBy(new Expression('price IS NULL ASC, price DESC, id ASC'));
+                $query->orderBy(new Expression("{$price} IS NULL ASC, {$price} DESC, id ASC"));
                 break;
             case 'pieces_asc':
                 $query->orderBy(new Expression('pieces IS NULL ASC, pieces ASC, id ASC'));
@@ -317,10 +324,10 @@ class SetSearch extends Set
                 $query->orderBy(['name' => SORT_DESC, 'id' => SORT_ASC]);
                 break;
             case 'price_per_piece_asc':
-                $query->orderBy(new Expression('(pieces IS NULL OR pieces <= 0 OR price IS NULL) ASC, CASE WHEN pieces > 0 THEN price / pieces END ASC, id ASC'));
+                $query->orderBy(new Expression("(pieces IS NULL OR pieces <= 0 OR {$price} IS NULL) ASC, CASE WHEN pieces > 0 THEN {$price} / pieces END ASC, id ASC"));
                 break;
             case 'price_per_piece_desc':
-                $query->orderBy(new Expression('(pieces IS NULL OR pieces <= 0 OR price IS NULL) ASC, CASE WHEN pieces > 0 THEN price / pieces END DESC, id ASC'));
+                $query->orderBy(new Expression("(pieces IS NULL OR pieces <= 0 OR {$price} IS NULL) ASC, CASE WHEN pieces > 0 THEN {$price} / pieces END DESC, id ASC"));
                 break;
             case 'minifigures_asc':
                 $query->orderBy(new Expression('minifigures IS NULL ASC, minifigures ASC, id ASC'));

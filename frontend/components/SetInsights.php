@@ -9,7 +9,7 @@ use Yii;
 /**
  * "Compared with the rest of the theme" box on the set page.
  *
- * Everything is derived from our own catalogue (LEGO list price in USD,
+ * Everything is derived from our own catalogue (LEGO list price in the currency the page shows,
  * pieces, minifigures, Brickset launch/exit dates), so every set page gets
  * a few sentences and numbers no other page has. A card or sentence is
  * only produced when there is enough data behind it.
@@ -37,7 +37,7 @@ final class SetInsights
      * @return array{
      *   theme: string,
      *   size: array{pieces: int, min: int, max: int, median: int, position: int, percentile: int}|null,
-     *   ppp: array{cents: int, medianCents: int, position: int, cheaperThan: int, pricierThan: int, fromYear: int, toYear: int}|null,
+     *   ppp: array{currency: string, cents: int, medianCents: int, position: int, cheaperThan: int, pricierThan: int, fromYear: int, toYear: int}|null,
      *   dates: array{launch: string|null, exit: string|null, upcoming: bool, ended: bool, months: int|null, typicalMonths: int|null},
      *   minifigs: array{count: int, typical: int}|null
      * }|null
@@ -70,15 +70,17 @@ final class SetInsights
     }
 
     /**
-     * Comparable sets of a theme: [pieces, price, year, launch, exit, minifigures].
+     * Comparable sets of a theme: [pieces, price USD, year, launch, exit, minifigures, price EUR].
      *
-     * @return list<array{0:int,1:int,2:int,3:?string,4:?string,5:int}>
+     * @return list<array{0:int,1:int,2:int,3:?string,4:?string,5:int,6:int}>
      */
     private static function themeRows(int $themeId): array
     {
-        return Yii::$app->cache->getOrSet(['set-insights-theme', $themeId, 2], static function () use ($themeId): array {
+        return Yii::$app->cache->getOrSet(['set-insights-theme', $themeId, 3], static function () use ($themeId): array {
+            $euro = (new \yii\db\Query())->select('sp.retail_price_cents')->from(['sp' => '{{%set_price}}'])
+                ->where('sp.set_id = {{%set}}.id')->andWhere(['sp.country_code' => 'DE'])->limit(1);
             $rows = Set::find()
-                ->select(['pieces', 'price', 'year', 'launch_date', 'exit_date', 'minifigures'])
+                ->select(['pieces', 'price', 'year', 'launch_date', 'exit_date', 'minifigures', 'euro' => $euro])
                 ->where(['theme_id' => $themeId, 'status' => StatusEnum::ACTIVE->value])
                 ->andWhere(['>=', 'pieces', self::MIN_COMPARABLE_PIECES])
                 ->andWhere(['or', ['availability' => null], ['not', ['availability' => self::NOT_SOLD_ALONE]]])
@@ -92,6 +94,7 @@ final class SetInsights
                 $r['launch_date'] ?: null,
                 $r['exit_date'] ?: null,
                 (int)$r['minifigures'],
+                (int)$r['euro'],
             ], $rows);
         }, self::CACHE_SECONDS);
     }
@@ -115,14 +118,23 @@ final class SetInsights
 
     private static function pricePerPiece(Set $set, array $rows): ?array
     {
-        $price = (int)$set->price;
+        // Same price as in the rest of the page; the theme is compared in the same currency.
+        $local = $set->getLocalRetailPrice();
+        $price = (int)($local['cents'] ?? 0);
+        $currency = (string)($local['currency'] ?? '');
+        if (!in_array($currency, ['EUR', 'USD'], true)) {
+            return null;
+        }
+        $column = $currency === 'EUR' ? 6 : 1;
         $year = (int)$set->year;
         if ($price <= 0 || $year <= 0) {
             return null;
         }
 
         $ppp = [];
-        foreach ($rows as [$p, $pr, $y]) {
+        foreach ($rows as $row) {
+            [$p, , $y] = $row;
+            $pr = $row[$column];
             if ($pr > 0 && $y > 0 && abs($y - $year) <= self::YEAR_WINDOW) {
                 $ppp[] = $pr / $p;
             }
@@ -138,6 +150,7 @@ final class SetInsights
         $pricier = count(array_filter($ppp, static fn(float $v): bool => $v > $mine));
 
         return [
+            'currency'    => $currency,
             'cents'       => max(1, (int)round($mine)),
             'medianCents' => max(1, (int)round(self::median($ppp))),
             'position'    => self::position($cheaper, $n),

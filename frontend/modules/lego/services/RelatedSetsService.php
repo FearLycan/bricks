@@ -47,7 +47,7 @@ final class RelatedSetsService
 
         $sets = Set::find()
             ->where(['id' => $ids])
-            ->with(['mainImageRelation', 'theme', 'subtheme', 'setOffers'])
+            ->with(['mainImageRelation', 'theme', 'subtheme', 'setOffers', 'setPrices'])
             ->indexBy('id')
             ->all();
 

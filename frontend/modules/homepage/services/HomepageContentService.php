@@ -82,7 +82,7 @@ class HomepageContentService
                             ['s.launch_date' => null],
                             ['<=', 's.launch_date', new Expression('CURDATE()')],
                 ])
-                ->with(['mainImageRelation', 'images', 'theme', 'subtheme', 'setOffers'])
+                ->with(['mainImageRelation', 'images', 'theme', 'subtheme', 'setOffers', 'setPrices'])
                 ->orderBy(new Expression('s.launch_date IS NULL ASC, s.launch_date DESC, s.rating DESC, s.id DESC'))
                 ->limit($limit)
                 ->all();
@@ -441,7 +441,7 @@ class HomepageContentService
                 ->andWhere(['not', ['s.launch_date' => null]])
                 ->andWhere(['<=', 's.launch_date', new Expression('CURDATE()')])
                 ->andWhere(self::realSetCondition())
-                ->with(['mainImageRelation', 'theme', 'subtheme', 'setOffers'])
+                ->with(['mainImageRelation', 'theme', 'subtheme', 'setOffers', 'setPrices'])
                 ->orderBy(['s.launch_date' => SORT_DESC, 's.id' => SORT_DESC])
                 ->limit($limit)
                 ->all();
@@ -465,7 +465,7 @@ class HomepageContentService
                 ->andWhere(['not', ['s.price' => null]])
                 ->andWhere(['>', 's.price', 0])
                 ->innerJoin($offerSubquery . ' so', 'so.set_id = s.id AND so.min_price < s.price')
-                ->with(['mainImageRelation', 'theme', 'subtheme', 'setOffers'])
+                ->with(['mainImageRelation', 'theme', 'subtheme', 'setOffers', 'setPrices'])
                 ->orderBy(new Expression('(s.price - so.min_price) / s.price DESC'))
                 ->limit($limit)
                 ->all();
@@ -486,7 +486,7 @@ class HomepageContentService
                 // Recent sets only: old ones with a handful of 5.0 ratings are not something people can buy.
                 ->andWhere(['>=', 's.year', new Expression('YEAR(CURDATE()) - 2')])
                 ->andWhere(self::realSetCondition())
-                ->with(['mainImageRelation', 'theme', 'subtheme', 'setOffers'])
+                ->with(['mainImageRelation', 'theme', 'subtheme', 'setOffers', 'setPrices'])
                 ->orderBy(['s.rating' => SORT_DESC, 's.id' => SORT_DESC])
                 ->limit($limit)
                 ->all();
@@ -504,7 +504,7 @@ class HomepageContentService
                 ->andWhere(['s.status' => StatusEnum::ACTIVE->value])
                 ->andWhere(['>', 's.launch_date', new Expression('CURDATE()')])
                 ->andWhere(self::realSetCondition())
-                ->with(['mainImageRelation', 'theme', 'subtheme', 'setOffers'])
+                ->with(['mainImageRelation', 'theme', 'subtheme', 'setOffers', 'setPrices'])
                 ->orderBy(['s.launch_date' => SORT_ASC, 's.id' => SORT_ASC])
                 ->limit($limit)
                 ->all();
@@ -522,7 +522,7 @@ class HomepageContentService
                 ->andWhere(['s.status' => StatusEnum::ACTIVE->value])
                 ->andWhere(['>=', 's.age', 18])
                 ->andWhere(self::realSetCondition())
-                ->with(['mainImageRelation', 'theme', 'subtheme', 'setOffers'])
+                ->with(['mainImageRelation', 'theme', 'subtheme', 'setOffers', 'setPrices'])
                 ->orderBy(new Expression('s.rating IS NULL ASC, s.rating DESC, s.id DESC'))
                 ->limit($limit)
                 ->all();
@@ -745,7 +745,7 @@ class HomepageContentService
                 ->innerJoin(['w' => Wishlist::tableName()], 'w.set_id = s.id')
                 ->andWhere(['w.user_id' => $userId])
                 ->andWhere(['s.status' => StatusEnum::ACTIVE->value])
-                ->with(['mainImageRelation', 'theme', 'subtheme', 'setOffers'])
+                ->with(['mainImageRelation', 'theme', 'subtheme', 'setOffers', 'setPrices'])
                 ->orderBy(['w.created_at' => SORT_DESC, 'w.id' => SORT_DESC])
                 ->limit($limit)
                 ->all();
@@ -804,7 +804,7 @@ class HomepageContentService
                 ->alias('s')
                 ->andWhere(['s.status' => StatusEnum::ACTIVE->value])
                 ->andWhere(['s.theme_id' => $themeIds])
-                ->with(['mainImageRelation', 'theme', 'subtheme', 'setOffers'])
+                ->with(['mainImageRelation', 'theme', 'subtheme', 'setOffers', 'setPrices'])
                 ->orderBy(new Expression('s.rating IS NULL ASC, s.rating DESC, s.launch_date DESC, s.id DESC'))
                 ->limit($limit);
 
