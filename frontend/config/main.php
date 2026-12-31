@@ -204,6 +204,7 @@ return [
                 'lego/advent-calendars'                         => 'lego/lego/advent-calendars',
                 'lego/retiring/<year:20\d{2}>'                  => 'lego/lego/retiring-year',
                 'lego/releases'                                 => 'lego/lego/releases',
+                'lego/releases/<year:20\d{2}>'                  => 'lego/lego/release-year',
                 'lego/releases/<month:20\d{2}-(?:0[1-9]|1[0-2])>' => 'lego/lego/release-month',
                 'lego/<slug:(for-toddlers|for-kids|for-tweens|for-teens|for-adults|small-builds|big-builds)>' => 'lego/lego/audience',
                 'lego/<slug:(' . implode('|', array_keys(\frontend\components\GiftGuide::SLUGS)) . ')>' => 'lego/lego/gift-guide',

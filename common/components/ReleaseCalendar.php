@@ -9,7 +9,7 @@ use Yii;
 use yii\db\ActiveQuery;
 
 /**
- * LEGO releases by month (/lego/releases, /lego/releases/2027-01).
+ * LEGO releases by month (/lego/releases, /lego/releases/2027-01) and by year (/lego/releases/2027).
  *
  * A month gets a page on its own once it has MIN_SETS real sets, so announced sets
  * open future months without any publishing step, and past months stay as an archive.
@@ -20,6 +20,8 @@ final class ReleaseCalendar
     public const FIRST_MONTH = '2026-01';
     public const MIN_SETS = 10;
     public const MIN_PIECES = 30;
+    /** A year gets a page from this many sets. */
+    public const MIN_YEAR_SETS = 50;
     /** The homepage banner skips months with fewer sets than this. */
     public const MIN_FEATURED = 20;
     /** From the day after this one the banner looks ahead to the next month. */
@@ -71,6 +73,84 @@ final class ReleaseCalendar
 
             return $out;
         }, self::CACHE_TTL);
+    }
+
+    /**
+     * Years that have a page, oldest first: how many sets each theme gets in each month.
+     * Sets without a date count for their Brickset year, but only while that year lasts
+     * (later the undated ones are mostly parts and sets that were never sold).
+     *
+     * @return array<int, array{
+     *     count: int, undated: int, adults: int, exclusive: int, updated: ?string, highlights: int[],
+     *     months: array<string, int>,
+     *     themes: array<string, array{slug: string, count: int, undated: int, months: array<string, int>, top: int}>
+     * }> months are "01".."12", only those with sets
+     */
+    public static function years(?int $thisYear = null): array
+    {
+        $thisYear ??= (int)date('Y');
+
+        return Yii::$app->cache->getOrSet(['release-years', 1, $thisYear, self::MIN_YEAR_SETS], static function () use ($thisYear): array {
+            $rows = self::query(false)
+                ->select(['s.id', 's.number', 's.pieces', 's.age', 's.availability', 's.launch_date', 's.year', 's.updated_at', 's.created_at', 'theme' => 't.name', 'theme_slug' => 't.slug'])
+                ->andWhere(['or',
+                    ['>=', 's.launch_date', self::FIRST_MONTH . '-01'],
+                    ['and', ['s.launch_date' => null], ['>=', 's.year', $thisYear]],
+                ])
+                ->orderBy(['s.pieces' => SORT_DESC, 's.id' => SORT_ASC])
+                ->asArray()->all();
+            $byYear = [];
+            foreach ($rows as $row) {
+                $byYear[$row['launch_date'] !== null ? (int)substr((string)$row['launch_date'], 0, 4) : (int)$row['year']][] = $row;
+            }
+            ksort($byYear);
+
+            return array_map(
+                [self::class, 'summarizeYear'],
+                array_filter($byYear, static fn(array $sets): bool => count($sets) >= self::MIN_YEAR_SETS),
+            );
+        }, self::CACHE_TTL);
+    }
+
+    public static function hasYear(int $year): bool
+    {
+        return isset(self::years()[$year]);
+    }
+
+    /**
+     * @param array<int, array<string, mixed>> $sets rows of one year, biggest first
+     * @return array<string, mixed> see years()
+     */
+    public static function summarizeYear(array $sets): array
+    {
+        $months = $themes = [];
+        $undated = 0;
+        foreach ($sets as $set) {
+            $name = (string)$set['theme'];
+            $themes[$name] ??= ['slug' => (string)$set['theme_slug'], 'count' => 0, 'undated' => 0, 'months' => [], 'top' => (int)$set['id']];
+            $themes[$name]['count']++;
+            if ($set['launch_date'] === null) {
+                $undated++;
+                $themes[$name]['undated']++;
+                continue;
+            }
+            $month = substr((string)$set['launch_date'], 5, 2);
+            $months[$month] = ($months[$month] ?? 0) + 1;
+            $themes[$name]['months'][$month] = ($themes[$name]['months'][$month] ?? 0) + 1;
+        }
+        ksort($months);
+        uksort($themes, static fn($a, $b): int => [$themes[$b]['count'], (string)$a] <=> [$themes[$a]['count'], (string)$b]);
+
+        return [
+            'count'      => count($sets),
+            'undated'    => $undated,
+            'adults'     => count(array_filter($sets, static fn(array $s): bool => (int)$s['age'] >= 18)),
+            'exclusive'  => count(array_filter($sets, static fn(array $s): bool => $s['availability'] === 'LEGO exclusive')),
+            'updated'    => max(array_map(static fn(array $s): string => (string)($s['updated_at'] ?? $s['created_at']), $sets)) ?: null,
+            'highlights' => array_map(static fn(array $s): int => (int)$s['id'], self::pickHighlights('', $sets)),
+            'months'     => $months,
+            'themes'     => $themes,
+        ];
     }
 
     public static function has(string $month): bool
@@ -185,13 +265,14 @@ final class ReleaseCalendar
         return array_slice(array_values($picked), 0, $limit);
     }
 
-    private static function query(): ActiveQuery
+    private static function query(bool $dated = true): ActiveQuery
     {
-        return Set::find()->alias('s')
+        $query = Set::find()->alias('s')
             ->innerJoin(['t' => Theme::tableName()], 't.id = s.theme_id AND t.status = ' . StatusEnum::ACTIVE->value)
             ->andWhere(['s.status' => StatusEnum::ACTIVE->value])
             ->andWhere(['>=', 's.pieces', self::MIN_PIECES])
-            ->andWhere(['not', ['s.launch_date' => null]])
             ->andWhere(['or', ['s.availability' => null], ['not', ['s.availability' => self::EXCLUDED_AVAILABILITY]]]);
+
+        return $dated ? $query->andWhere(['not', ['s.launch_date' => null]]) : $query;
     }
 }
