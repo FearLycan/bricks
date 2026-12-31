@@ -39,8 +39,18 @@ class BricksetController extends Controller
     private const LIMIT_PAUSE = 6 * 3600;
     private const LIMIT_KEY = 'brickset-limit-hit';
 
+    /** Folder the push API drops bundles into, imported by actionImportBundles. */
+    public const BUNDLE_DIR = '@console/runtime/brickset-bundles';
+
     public Client $client;
     public CacheInterface $cache;
+    /**
+     * Prefetched API answers ("method|setID" => response) when importing a pushed bundle:
+     * sendRequest() answers from here and never calls Brickset.
+     *
+     * @var array<string, array>|null
+     */
+    private ?array $relay = null;
 
     public function __construct($id, $module, $config = [])
     {
@@ -119,6 +129,135 @@ class BricksetController extends Controller
 
         $controller = new TagController(Yii::$app->controller->id, Yii::$app);
         $controller->actionRecountSets();
+
+        return ExitCode::OK;
+    }
+
+    /**
+     * Run on a machine that can reach Brickset (e.g. your PC) when the server cannot:
+     * fetches recently updated sets, asks the server which of them need additional images
+     * or instructions, fetches those too, and sends everything to the server, which imports
+     * it in the background (brickset/import-bundles). Needs locally: brickset.* params plus
+     * brickset.pushUrl (default https://brickatlas.shop) and brickset.pushToken (the same
+     * token as on the server). Uses the same API key and the same small number of calls as
+     * the server sync.
+     *
+     *   php yii brickset/push            sets updated in the last 2 days
+     *   php yii brickset/push --days=7
+     */
+    public int $days = 2;
+
+    public function options($actionID): array
+    {
+        return array_merge(parent::options($actionID), $actionID === 'push' ? ['days'] : []);
+    }
+
+    public function actionPush(): int
+    {
+        $base = rtrim((string)(Yii::$app->params['brickset.pushUrl'] ?? '') ?: 'https://brickatlas.shop', '/');
+        $token = (string)(Yii::$app->params['brickset.pushToken'] ?? '');
+        if (strlen($token) < 32) {
+            $this->stderr("Set brickset.pushToken (32+ characters, same as on the server) in params-local.php.\n");
+
+            return ExitCode::CONFIG;
+        }
+        $updatedSince = (new \DateTimeImmutable('-' . max(1, $this->days) . ' days', new \DateTimeZone('UTC')))->format('Y-m-d');
+
+        $sets = [];
+        $page = 1;
+        do {
+            $response = $this->sendRequest('getSets', ['params' => Json::encode([
+                'updatedSince' => $updatedSince,
+                'pageSize'     => self::PAGE_SIZE,
+                'pageNumber'   => $page++,
+                'extendedData' => 1,
+            ])]);
+            $batch = $response['sets'] ?? [];
+            $sets = array_merge($sets, $batch);
+        } while (count($batch) >= self::PAGE_SIZE && $page <= self::MAX_PAGES && !$this->samePageAgain($batch));
+        $this->stdout(count($sets) . " sets updated since {$updatedSince}\n");
+        if ($sets === []) {
+            return ExitCode::OK;
+        }
+
+        $server = new Client(['baseUrl' => $base, 'requestConfig' => [
+            'format'  => Client::FORMAT_JSON,
+            'options' => ['timeout' => 120],
+            'headers' => ['Authorization' => 'Bearer ' . $token, 'User-Agent' => 'BrickAtlas-push/1.0'],
+        ], 'responseConfig' => ['format' => Client::FORMAT_JSON]]);
+
+        $needs = $server->post('api/brickset/needs', ['sets' => array_map(static fn(array $s): array => [
+            'setID'                => $s['setID'] ?? null,
+            'number'               => $s['number'] ?? null,
+            'additionalImageCount' => $s['additionalImageCount'] ?? null,
+            'instructionsCount'    => $s['instructionsCount'] ?? null,
+        ], $sets)])->send();
+        if (!$needs->isOk) {
+            $this->stderr("Server (needs): HTTP {$needs->statusCode} " . mb_substr($needs->content, 0, 300) . "\n");
+
+            return ExitCode::UNAVAILABLE;
+        }
+        $want = $needs->data;
+
+        $relay = [];
+        foreach ((array)($want['images'] ?? []) as $setID) {
+            $relay['getAdditionalImages|' . (int)$setID] = $this->sendRequest('getAdditionalImages', ['setID' => (int)$setID]);
+            usleep(300000);
+        }
+        foreach ((array)($want['instructions'] ?? []) as $setID) {
+            $relay['getInstructions|' . (int)$setID] = $this->sendRequest('getInstructions', ['setID' => (int)$setID]);
+            usleep(300000);
+        }
+        $this->stdout(sprintf("fetched images for %d and instructions for %d sets\n", count($want['images'] ?? []), count($want['instructions'] ?? [])));
+
+        $import = $server->post('api/brickset/import', ['sets' => $sets, 'relay' => $relay])->send();
+        if (!$import->isOk) {
+            $this->stderr("Server (import): HTTP {$import->statusCode} " . mb_substr($import->content, 0, 300) . "\n");
+
+            return ExitCode::UNAVAILABLE;
+        }
+        $id = (string)($import->data['id'] ?? '');
+        $this->stdout("Uploaded. Import running on the server as {$id}");
+        for ($i = 0; $i < 120 && $id !== ''; $i++) {
+            sleep(5);
+            $status = $server->get('api/brickset/status', ['id' => $id])->send();
+            $state = $status->isOk ? (string)($status->data['status'] ?? '') : '';
+            if ($state !== 'running') {
+                $this->stdout("\n" . ($status->data['log'] ?? '') . "\nImport {$state}.\n");
+
+                return $state === 'done' ? ExitCode::OK : ExitCode::SOFTWARE;
+            }
+            $this->stdout('.');
+        }
+        $this->stdout("\nStill running, check Activity in the admin panel.\n");
+
+        return ExitCode::OK;
+    }
+
+    /** Imports bundles sent by brickset/push (started by the push API, also from the panel). */
+    public function actionImportBundles(): int
+    {
+        $files = glob(Yii::getAlias(self::BUNDLE_DIR) . '/*.json') ?: [];
+        sort($files);
+        if ($files === []) {
+            $this->stdout("No bundles.\n");
+
+            return ExitCode::OK;
+        }
+        foreach ($files as $file) {
+            $bundle = Json::decode((string)file_get_contents($file));
+            $sets = (array)($bundle['sets'] ?? []);
+            $this->stdout(basename($file) . ': ' . count($sets) . " sets\n");
+            $this->relay = (array)($bundle['relay'] ?? []);
+            try {
+                $this->syncSets($sets);
+            } finally {
+                $this->relay = null;
+                @unlink($file);
+            }
+        }
+        (new ThemeController(Yii::$app->controller->id, Yii::$app))->actionRecountSets();
+        (new TagController(Yii::$app->controller->id, Yii::$app))->actionRecountSets();
 
         return ExitCode::OK;
     }
@@ -204,7 +343,9 @@ class BricksetController extends Controller
                 Yii::error("BricksetController::syncSets failed for {$setLabel}: {$e->getMessage()}\n{$e->getTraceAsString()}", __METHOD__);
             }
 
-            sleep(1);
+            if ($this->relay === null) {
+                sleep(1);
+            }
         }
     }
 
@@ -334,6 +475,8 @@ class BricksetController extends Controller
     {
         try {
             $callback();
+        } catch (RelayMissing) {
+            return; // importing a bundle that did not need this data
         } catch (Throwable $e) {
             if (self::isLimitError($e)) {
                 throw $e;
@@ -428,6 +571,13 @@ class BricksetController extends Controller
      */
     private function sendRequest(string $url, array $data = [], string $method = 'POST'): array
     {
+        if ($this->relay !== null) {
+            $key = $url . '|' . (int)($data['setID'] ?? 0);
+            if (isset($this->relay[$key]) && is_array($this->relay[$key])) {
+                return $this->relay[$key];
+            }
+            throw new RelayMissing("{$url}: not in the pushed bundle");
+        }
         $data = array_merge($data, ['userHash' => $this->getUserHash(), 'apiKey' => Yii::$app->params['brickset.apiKey']]);
 
         $response = $this->send($url, $data, $method);
@@ -482,4 +632,9 @@ class BricksetController extends Controller
     {
         return str_contains($e->getMessage(), 'connection failed');
     }
+}
+
+/** Thrown in relay mode when a pushed bundle has no answer for a call (data not needed). */
+final class RelayMissing extends Exception
+{
 }

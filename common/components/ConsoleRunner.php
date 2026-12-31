@@ -38,6 +38,7 @@ final class ConsoleRunner
         'brickset/sync-recently-updated-sets'  => [],
         'brickset/sync-themes'                 => [],
         'brickset/usage'                       => [],
+        'brickset/import-bundles'              => [],
         'set/list-broken-slugs'                => [],
         // git pull --ff-only origin master + migrate/up (console/controllers/DeployController).
         'deploy/status'                        => [],

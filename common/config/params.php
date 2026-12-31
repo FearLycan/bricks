@@ -15,6 +15,9 @@ return [
     'brickset.username'             => '',
     'brickset.password'             => '',
     'brickset.apiKey'               => '',
+    // brickset/push from another machine: same 32+ character token on both sides; empty = off.
+    'brickset.pushToken'            => '',
+    'brickset.pushUrl'              => 'https://brickatlas.shop',
     'rebrickable.apiKey'            => '',
     'aliexpress.apiBaseUrl'         => 'https://api-sg.aliexpress.com/sync',
     'aliexpress.appKey'             => '',
