@@ -53,7 +53,7 @@ Nowa strona-hub = akcja w `LegoController` + metoda w `SetSearch` + widok wg wzo
 |---|---|
 | lista / filtry katalogu | `frontend/models/searches/SetSearch::search($params)` |
 | promocje | `SetSearch::searchPromo()` — **tylko oferty w USD** vs `set.price` |
-| wycofywane | `SetSearch::searchRetiringSoon($days)`, `Set::RETIRING_SOON_DAYS = 180`, `Set::isRetiringSoon()` |
+| wycofywane | `SetSearch::searchRetiringSoon($days)`, `Set::RETIRING_SOON_DAYS = 215` (żeby zawsze sięgać następnej fali: 31.07 i 31.12), `Set::isRetiringSoon()` |
 | ukrywanie posiadanych | `SetSearch::applyHideOwnedFilter` (ustawienie usera) |
 | bloki strony głównej (nowości, promo, top, wkrótce, 18+, minifigi, personalizacja) | `frontend/modules/homepage/services/HomepageContentService` |
 | podobne zestawy | `frontend/modules/lego/services/RelatedSetsService::getRelatedSets` |
@@ -99,7 +99,7 @@ Narzędzia admina są w backendzie (admin.brickatlas.shop, `backend/modules/admi
 
 ## Brickset z innej maszyny (push)
 
-Od 31.12.2026 Cloudflare odrzuca zapytania z serwera do brickset.com (403). Obejście bez proxy: `php yii brickset/push [--days=2]` uruchamiane lokalnie (tam gdzie Brickset odpowiada) pobiera zmienione zestawy, pyta serwer `POST /api/brickset/needs`, które potrzebują zdjęć/instrukcji, dociąga je i wysyła `POST /api/brickset/import`; serwer zapisuje paczkę w `console/runtime/brickset-bundles` i w tle odpala `brickset/import-bundles` (ta sama logika co sync, odpowiedzi API z paczki). Token: `brickset.pushToken` (≥32 znaki) w `frontend/config/params-local.php` na serwerze i w `common/config/params-local.php` lokalnie (+ `brickset.*`). Pusty token = API wyłączone (404). `frontend/controllers/BricksetPushController`, `common/components/brickset/BricksetMedia`.
+Od 31.12.2026 Cloudflare odrzuca zapytania z serwera do brickset.com (403). Obejście bez proxy: `php yii brickset/push [--days=2 | --year=2027]` uruchamiane lokalnie (tam gdzie Brickset odpowiada) pobiera zmienione zestawy, pyta serwer `POST /api/brickset/needs`, które potrzebują zdjęć/instrukcji, dociąga je i wysyła `POST /api/brickset/import`; serwer zapisuje paczkę w `console/runtime/brickset-bundles` i w tle odpala `brickset/import-bundles` (ta sama logika co sync, odpowiedzi API z paczki). Token: `brickset.pushToken` (≥32 znaki) w `frontend/config/params-local.php` na serwerze i w `common/config/params-local.php` lokalnie (+ `brickset.*`). Pusty token = API wyłączone (404). `frontend/controllers/BricksetPushController`, `common/components/brickset/BricksetMedia`. Datę premiery ustala `BricksetDates::launchDate` (data z LEGO.com sprzed roku zestawu = przedsprzedaż, nie premiera). Zestaw bez zdjęcia na Brickset jest ukryty (`status = 0`), odświeża go dopiero kolejny sync.
 
 ## Kliknięcia w sklepy
 

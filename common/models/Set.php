@@ -58,7 +58,11 @@ class Set extends ActiveRecord
 {
     public const RELATIONS_CACHE_DURATION = 600;
 
-    public const RETIRING_SOON_DAYS = 180;
+    /**
+     * LEGO retires sets in two waves, 31 July and 31 December. 215 days always reach the next
+     * one (1 January to 31 July is 212 at most); with 180 the lists were empty all January.
+     */
+    public const RETIRING_SOON_DAYS = 215;
 
     private ?SetImage $_mainImage = null;
     private bool $_mainImageResolved = false;

@@ -275,14 +275,14 @@ final class SeoHelper
 
     public static function buildRetiringSoonDescription(int $page = 1): string
     {
-        $description = T::tr('Browse LEGO sets approaching their official retirement date. Catch sets before they leave shelves and resale prices climb on the aftermarket.');
+        $description = T::tr('LEGO sets due to retire in the coming months, in order of their planned retirement date. Compare prices while stores still have them.');
 
         return self::truncate(self::appendPageDescriptionSuffix($description, $page));
     }
 
     public static function buildRetiringSoonIntro(): string
     {
-        return T::tr('Sets with a confirmed retirement date. Once they leave stores, prices usually go up.');
+        return T::tr('Sets in order of their planned retirement date. LEGO sometimes moves these dates, so treat them as a guide.');
     }
 
     public static function buildCatalogDescription(int $page = 1): string
