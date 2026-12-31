@@ -25,4 +25,14 @@ class ReleaseCalendarTest extends Unit
 
         verify(array_column(ReleaseCalendar::pickHighlights('2027-01', $sets, 3), 'number'))->equals(['11391', '42248', '10']);
     }
+
+    public function testBannerMonthLooksAheadAfterThe20thAndSkipsSmallMonths(): void
+    {
+        $months = ['2027-01' => ['count' => 114], '2027-02' => ['count' => 12], '2027-03' => ['count' => 25]];
+
+        verify(ReleaseCalendar::chooseFeatured($months, '2027-01', '2027-03', 20))->equals('2027-01');
+        verify(ReleaseCalendar::chooseFeatured($months, '2027-01', '2027-03', 21))->equals('2027-03');
+        verify(ReleaseCalendar::chooseFeatured($months, '2027-01', '2027-02', 21))->equals('2027-01');
+        verify(ReleaseCalendar::chooseFeatured($months, '2027-02', null, 5))->null();
+    }
 }

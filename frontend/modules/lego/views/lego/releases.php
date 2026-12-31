@@ -21,7 +21,9 @@ use yii\web\View;
 $title = T::tr('New LEGO sets by month');
 $description = T::tr('LEGO releases month by month: new and upcoming sets listed by theme, with pieces, age, list price and availability.');
 
-$this->title = T::tr('New LEGO sets by month: releases and prices - BrickAtlas');
+$years = array_values(array_unique(array_map(static fn($m): string => substr((string)$m, 0, 4), array_keys($months))));
+sort($years);
+$this->title = T::tr('LEGO releases {years}: new sets by month - BrickAtlas', ['years' => implode('/', array_slice($years, -2))]);
 $this->params['metaDescription'] = $description;
 $this->params['canonicalUrl'] = SeoHelper::buildAbsoluteUrl(['/lego/lego/releases']);
 $this->params['robots'] = 'index,follow';
@@ -60,8 +62,11 @@ $thisMonth = date('Y-m');
 ]) ?>
 
 <div class="container gift-hub releases">
+    <?php foreach (array_reverse($years) as $year): ?>
+    <h2 class="gift-guide-h2 release-year"><?= Html::encode(T::tr('LEGO releases: {month}', ['month' => $year])) ?></h2>
     <div class="gift-hub-grid">
         <?php foreach ($months as $month => $info): ?>
+            <?php if (!str_starts_with((string)$month, $year)) { continue; } ?>
             <a class="gift-hub-card release-month-card" href="<?= Html::encode(Url::to(['/lego/lego/release-month', 'month' => $month])) ?>">
                 <span class="gift-hub-collage">
                     <?php foreach ($info['covers'] as $id): ?>
@@ -80,4 +85,5 @@ $thisMonth = date('Y-m');
             </a>
         <?php endforeach; ?>
     </div>
+    <?php endforeach; ?>
 </div>

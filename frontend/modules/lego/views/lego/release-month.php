@@ -49,13 +49,16 @@ $intro = ReleasePage::intro($month);
 $route = ['/lego/lego/release-month', 'month' => $month];
 $title = T::tr('LEGO releases: {month}', ['month' => $monthName]);
 $description = T::tr('LEGO releases for {month}: {n, plural, =1{# new set} other{# new sets}} listed by theme, with pieces, age, list price and availability.', ['month' => $monthName, 'n' => $total]);
+// Two set names make the snippet specific to the month.
+$description = SeoHelper::truncate($description . ' ' . T::tr('Including {sets}.', ['sets' => implode(', ', array_map(static fn(Set $s): string => trim((string)$s->name), array_slice($highlights, 0, 2)))]), 160);
 
-$this->title = T::tr('LEGO releases {month}: list of new sets and prices - BrickAtlas', ['month' => $monthName]);
+$this->title = T::tr('LEGO releases {month}: new sets and prices - BrickAtlas', ['month' => $monthName]);
 $this->params['metaDescription'] = $description;
 $this->params['canonicalUrl'] = SeoHelper::buildAbsoluteUrl($route);
 $this->params['robots'] = 'index,follow';
 $this->params['socialTitle'] = $title;
 $this->params['socialDescription'] = $description;
+$this->params['socialImage'] = $highlights !== [] ? $highlights[0]->getDisplayMainImageUrl() : null;
 $this->params['breadcrumbs'][] = ['label' => Helper::getLegoName(), 'url' => ['/lego']];
 $this->params['breadcrumbs'][] = ['label' => T::tr('Releases'), 'url' => ['/lego/lego/releases']];
 $this->params['breadcrumbs'][] = ReleasePage::monthName($month, true);

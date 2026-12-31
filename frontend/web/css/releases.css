@@ -229,3 +229,71 @@
         font-size: .68rem;
     }
 }
+
+/* Homepage banner (_releases-banner.php) */
+.release-banner-sets {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: .75rem;
+}
+
+.release-banner-sets a {
+    display: flex;
+    flex-direction: column;
+    padding-bottom: .7rem;
+    border-radius: 14px;
+    overflow: hidden;
+    background: #fff;
+    color: #1b1f3b;
+    text-decoration: none;
+    transition: transform .15s ease;
+}
+
+.release-banner-sets a:hover {
+    transform: translateY(-3px);
+}
+
+.release-banner-img {
+    position: relative;
+    display: block;
+    aspect-ratio: 4 / 3;
+}
+
+.release-banner-img img {
+    position: absolute;
+    inset: 8px;
+    width: calc(100% - 16px);
+    height: calc(100% - 16px);
+    object-fit: contain;
+}
+
+.release-banner-sets b {
+    padding: 0 .7rem;
+    font-size: .85rem;
+    line-height: 1.25;
+}
+
+.release-banner-sets small {
+    margin-top: auto;
+    padding: .25rem .7rem 0;
+    color: #5b6077;
+    font-size: .75rem;
+}
+
+.release-year {
+    margin: 2rem 0 .9rem;
+}
+
+.release-year:first-child {
+    margin-top: 0;
+}
+
+@media (max-width: 575.98px) {
+    .release-banner-sets {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .release-banner-sets a:nth-child(n+3) {
+        display: none;
+    }
+}
