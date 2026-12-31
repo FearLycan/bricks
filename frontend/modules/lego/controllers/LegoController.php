@@ -2,6 +2,7 @@
 
 namespace frontend\modules\lego\controllers;
 
+use frontend\components\CachedPage;
 use frontend\components\GiftGuide;
 use common\components\AccessControl;
 use common\components\Controller;
@@ -210,12 +211,15 @@ class LegoController extends Controller
         if ($key !== null && !isset(\common\components\BestValueSets::RANKINGS[$key])) {
             $this->notFound();
         }
-        $ranking = \common\components\BestValueSets::ranking($key, Set::showsEuroPrices());
-        if ($ranking['sets'] === []) {
-            $this->notFound();
-        }
 
-        return $this->render('price-per-piece', ['key' => $key] + $ranking);
+        return CachedPage::render($this, 'price-per-piece', [$key], ['gift-guide.css', 'releases.css', 'largest.css'], function () use ($key): array {
+            $ranking = \common\components\BestValueSets::ranking($key, Set::showsEuroPrices());
+            if ($ranking['sets'] === []) {
+                $this->notFound();
+            }
+
+            return ['key' => $key] + $ranking;
+        });
     }
 
     /** Collections hub (/lego/collections). */
@@ -246,12 +250,15 @@ class LegoController extends Controller
         if ($key !== null && !isset(\common\components\LargestSets::RANKINGS[$key])) {
             $this->notFound();
         }
-        $sets = \common\components\LargestSets::sets($key);
-        if ($sets === []) {
-            $this->notFound();
-        }
 
-        return $this->render('largest', ['key' => $key, 'sets' => $sets]);
+        return CachedPage::render($this, 'largest', [$key], ['gift-guide.css', 'releases.css', 'largest.css'], function () use ($key): array {
+            $sets = \common\components\LargestSets::sets($key);
+            if ($sets === []) {
+                $this->notFound();
+            }
+
+            return ['key' => $key, 'sets' => $sets];
+        });
     }
 
     /** Every set LEGO retires in a year, by theme (/lego/retiring/2027). */
@@ -261,7 +268,7 @@ class LegoController extends Controller
             $this->notFound();
         }
 
-        return $this->render('retiring-year', [
+        return CachedPage::render($this, 'retiring-year', [$year], ['gift-guide.css', 'releases.css'], static fn(): array => [
             'year'  => $year,
             'sets'  => \common\components\RetirementCalendar::sets($year),
             'years' => array_keys(\common\components\RetirementCalendar::years()),
@@ -287,12 +294,13 @@ class LegoController extends Controller
         if (!isset($years[$year])) {
             $this->notFound();
         }
-        $ids = array_merge($years[$year]['highlights'], array_column($years[$year]['themes'], 'top'));
 
-        return $this->render('release-year', [
+        return CachedPage::render($this, 'release-year', [$year], ['gift-guide.css', 'releases.css'], static fn(): array => [
             'year'  => $year,
             'info'  => $years[$year],
-            'sets'  => Set::find()->with(['theme', 'setPrices', 'mainImageRelation'])->where(['id' => $ids])->indexBy('id')->all(),
+            'sets'  => Set::find()->with(['theme', 'setPrices', 'mainImageRelation'])->where([
+                'id' => array_merge($years[$year]['highlights'], array_column($years[$year]['themes'], 'top')),
+            ])->indexBy('id')->all(),
             'years' => array_keys($years),
         ]);
     }
@@ -304,7 +312,7 @@ class LegoController extends Controller
             $this->notFound();
         }
 
-        return $this->render('release-month', [
+        return CachedPage::render($this, 'release-month', [$month], ['gift-guide.css', 'releases.css'], static fn(): array => [
             'month'      => $month,
             'sets'       => \common\components\ReleaseCalendar::sets($month),
             'neighbours' => \common\components\ReleaseCalendar::neighbours($month),

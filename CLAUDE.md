@@ -105,6 +105,10 @@ Strona roku `/lego/releases/2027` (`ReleaseCalendar::years()`, widok `release-ye
 
 `/lego/price-per-piece[/<klucz>]` (`BestValueSets`): zestawy w sprzedaży, od 200 elementów, od najniższej ceny katalogowej za element; ceny DE w wersjach euro, US w pozostałych, więc kolejność zależy od języka. Bez `exit_date` tylko dwa ostatnie roczniki. Wspólne widoki `_ranking.php` (podium + tabela) i `_ranking-tabs.php`; w menu jedna pozycja „Rankingi”.
 
+## Cache gotowych stron
+
+`frontend/components/CachedPage::render()`: treść strony (HTML, title, `params`, JS) z cache na 30 min, osobno na język i host; layout zawsze świeży. Używane przez `/lego/releases/<miesiąc|rok>`, `/lego/retiring/<rok>`, `/lego/largest`, `/lego/price-per-piece`. Tylko strony niezależne od zalogowanego użytkownika i query stringa (kolekcje mają „Mam”, więc nie). Widok rejestruje nowy plik CSS = dopisać go też w akcji. Nowy dzień albo zmieniony plik widoku unieważnia wpis.
+
 ## Kolekcje
 
 `/lego/collections/<klucz>` (`SetCollections::COLLECTIONS`: klucz → podseria Brickset; nazwy i opisy w `frontend/components/CollectionPage`): cała kolekcja od najstarszego, przyciski „Mam” (`js-owned-set-toggle`, ta sama lista co „posiadane zestawy”) i pasek postępu; gość widzi zachętę do konta. Hub `/lego/collections` ma `noindex`, dopóki kolekcji jest mniej niż 4. Etykieta dostępności wspólna z rankingami: `ReleasePage::state`. Linki: menu Kategorie, strona zestawu, sitemapa.
