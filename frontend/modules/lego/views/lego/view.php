@@ -150,6 +150,14 @@ $queueOfferImportModalUrl = Url::to(['/management/queue-offer-import-modal', 'se
                 </div>
                 <h1 class="lego-title"><?= Html::encode($model->name) ?></h1>
                 <div class="lego-set-number"><?= T::tr('Set') ?> #<?= Html::encode($model->getSetNumberText()) ?></div>
+                <?php $collection = \common\components\SetCollections::forSet($model); ?>
+                <?php if ($collection !== null): ?>
+                    <p class="small mb-2">
+                        <?= Html::encode(T::tr('Collection:')) ?>
+                        <?= Html::a(Html::encode(\frontend\components\CollectionPage::name($collection['key'])), ['/lego/lego/collection', 'key' => $collection['key']]) ?>,
+                        <?= Html::encode(T::tr('{k} of {n}', ['k' => $collection['position'], 'n' => $collection['total']])) ?>
+                    </p>
+                <?php endif; ?>
 
                 <?php if ($reviewCount > 0): ?>
                     <a href="#reviews" class="lego-rating-badge js-tab-jump" data-tab-target="#reviews">

@@ -139,6 +139,10 @@ class SitemapController extends Controller
             $static[] = ['/lego/releases/' . $month, $past ? 'monthly' : 'daily', $past ? '0.5' : '0.8', $info['updated']];
         }
 
+        foreach (array_keys(\common\components\SetCollections::COLLECTIONS) as $key) {
+            $static[] = ['/lego/collections/' . $key, 'weekly', '0.7'];
+        }
+
         foreach (array_keys(\common\components\LargestSets::RANKINGS) as $key) {
             $static[] = ['/lego/largest/' . $key, 'weekly', '0.6'];
         }
