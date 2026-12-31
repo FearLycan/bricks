@@ -1,13 +1,17 @@
 <?php
 
 use common\components\IndexPolicy;
+use common\components\LargestSets;
 use common\models\Theme;
 use common\schema\factory\ItemListSchemaFactory;
 use common\schema\JsonLdRenderer;
 use frontend\components\Helper;
 use frontend\components\SeoHelper;
+use frontend\components\T;
 use frontend\models\searches\SetSearch;
 use yii\data\ActiveDataProvider;
+use yii\helpers\Html;
+use yii\helpers\Url;
 use yii\web\View;
 
 /**
@@ -71,6 +75,12 @@ $this->registerCssFile('@web/css/theme.css', ['depends' => [\frontend\assets\App
     <div class="mb-3">
         <?= $this->render('/lego/_search', ['model' => $searchModel]) ?>
     </div>
+    <?php $rankingKey = $subTheme === null
+            ? LargestSets::keyForTheme((string)$theme->name)
+            : ($theme->name === 'Star Wars' && $subTheme->name === 'Ultimate Collector Series' ? 'star-wars-ucs' : null); ?>
+    <?php if ($rankingKey !== null && $page === 1): ?>
+        <p class="mb-3"><a href="<?= Html::encode(Url::to(['/lego/lego/largest', 'key' => $rankingKey])) ?>"><?= Html::encode(T::tr('The largest LEGO {theme} sets', ['theme' => LargestSets::RANKINGS[$rankingKey][0]])) ?></a></p>
+    <?php endif; ?>
 
     <?= $this->render('/lego/_list', ['dataProvider' => $dataProvider]) ?>
 </div>

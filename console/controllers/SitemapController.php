@@ -112,6 +112,7 @@ class SitemapController extends Controller
             ['/lego/gifts',            'weekly',  '0.7'],
             ['/lego/advent-calendars', 'weekly',  '0.7'],
             ['/lego/releases',         'weekly',  '0.7'],
+            ['/lego/largest',          'weekly',  '0.7'],
             ['/lego/gifts-for-kids',   'weekly',  '0.6'],
             ['/lego/gifts-for-tweens', 'weekly',  '0.6'],
             ['/lego/gifts-for-teens',  'weekly',  '0.6'],
@@ -136,6 +137,10 @@ class SitemapController extends Controller
         foreach (\common\components\ReleaseCalendar::months() as $month => $info) {
             $past = $month < date('Y-m');
             $static[] = ['/lego/releases/' . $month, $past ? 'monthly' : 'daily', $past ? '0.5' : '0.8', $info['updated']];
+        }
+
+        foreach (array_keys(\common\components\LargestSets::RANKINGS) as $key) {
+            $static[] = ['/lego/largest/' . $key, 'weekly', '0.6'];
         }
 
         foreach (\common\components\ReleaseCalendar::years() as $year => $info) {

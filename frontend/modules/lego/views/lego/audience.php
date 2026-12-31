@@ -60,6 +60,9 @@ $this->params['fullWidth'] = true;
     <div class="mb-3">
         <?= $this->render('_search', ['model' => $searchModel]) ?>
     </div>
+    <?php if ($slug === 'big-builds' && $page === 1): ?>
+        <p class="mb-3"><a href="<?= \yii\helpers\Html::encode(\yii\helpers\Url::to(['/lego/lego/largest'])) ?>"><?= \yii\helpers\Html::encode(T::tr('The largest LEGO sets')) ?></a></p>
+    <?php endif; ?>
 
     <?= $this->render('_list', ['dataProvider' => $dataProvider]) ?>
 </div>

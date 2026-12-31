@@ -35,7 +35,7 @@ class LegoController extends Controller
                         'actions' => [
                             'index', 'view', 'minifig', 'offer-reviews-modal', 'promo', 'new', 'tag',
                             'magazines', 'exclusive', 'retiring-soon', 'audience', 'gift-guide', 'gifts', 'advent-calendars',
-                            'releases', 'release-month', 'release-year', 'retiring-year',
+                            'releases', 'release-month', 'release-year', 'retiring-year', 'largest',
                         ],
                         'roles'   => ['?', '@'],
                     ],
@@ -202,6 +202,20 @@ class LegoController extends Controller
             'calendars' => \frontend\components\AdventCalendars::load($year),
             'daysLeft'  => \frontend\components\AdventCalendars::daysToFirstDoor(),
         ]);
+    }
+
+    /** Top sets by number of pieces: /lego/largest and /lego/largest/star-wars. */
+    public function actionLargest(?string $key = null): string
+    {
+        if ($key !== null && !isset(\common\components\LargestSets::RANKINGS[$key])) {
+            $this->notFound();
+        }
+        $sets = \common\components\LargestSets::sets($key);
+        if ($sets === []) {
+            $this->notFound();
+        }
+
+        return $this->render('largest', ['key' => $key, 'sets' => $sets]);
     }
 
     /** Every set LEGO retires in a year, by theme (/lego/retiring/2027). */

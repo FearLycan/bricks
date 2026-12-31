@@ -1,0 +1,198 @@
+/* Rankings by piece count (/lego/largest). Loaded after gift-guide.css and releases.css. */
+
+.largest-nav {
+    margin-bottom: 1.5rem;
+}
+
+.largest-nav .gift-hub-chip[aria-current] {
+    border-color: #1b1f3b;
+    background: #1b1f3b;
+    color: #fff;
+}
+
+.largest-podium {
+    display: grid;
+    grid-template-columns: 1.25fr 1fr 1fr;
+    gap: 1rem;
+    margin-bottom: 1.25rem;
+}
+
+.largest-podium .card {
+    position: relative;
+    border-color: #e9e4d8;
+    border-radius: 16px;
+    overflow: hidden;
+    color: inherit;
+    text-decoration: none;
+}
+
+.largest-podium .card[hidden],
+.largest-table tr[hidden] {
+    display: none;
+}
+
+.largest-podium .card:hover,
+.largest-podium .card:focus-visible {
+    box-shadow: 0 12px 26px rgba(20, 24, 60, .12);
+}
+
+.largest-podium img {
+    width: 100%;
+    height: 290px;
+    padding: 14px;
+    object-fit: contain;
+}
+
+.largest-podium .card-body {
+    display: flex;
+    flex-direction: column;
+    gap: .2rem;
+    border-top: 1px solid #e9e4d8;
+}
+
+.largest-rank {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: #ffd502;
+    color: #1b1f3b;
+    font-size: 1.15rem;
+    font-weight: 800;
+}
+
+.largest-name {
+    font-size: 1.1rem;
+    line-height: 1.25;
+}
+
+.largest-pieces b {
+    font-size: 1.35rem;
+}
+
+.largest-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: .4rem;
+    margin-top: auto;
+    padding-top: .35rem;
+}
+
+.largest-state {
+    display: inline-block;
+    padding: 2px 10px;
+    border-radius: 20px;
+    font-size: .75rem;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.largest-state--on {
+    background: #d1fae5;
+    color: #065f46;
+}
+
+.largest-state--off {
+    background: #eef0f3;
+    color: #475066;
+}
+
+.largest-state--soon {
+    background: #e8f1fa;
+    color: #123a6b;
+}
+
+.largest-until {
+    color: #5b6077;
+    white-space: nowrap;
+}
+
+.largest-table .release-num {
+    text-align: right;
+}
+
+.largest-table td {
+    white-space: normal;
+}
+
+.largest-table td.release-num {
+    white-space: nowrap;
+}
+
+.largest-table .advent-name small {
+    white-space: nowrap;
+}
+
+.largest-table .advent-thumb {
+    flex-basis: 72px;
+    width: 72px;
+    height: 54px;
+}
+
+.largest-place {
+    width: 48px;
+    color: #5b6077;
+    font-weight: 800;
+    text-align: center;
+}
+
+@media (max-width: 767.98px) {
+    .largest-podium {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .largest-podium .card:first-child {
+        grid-column: 1 / -1;
+    }
+
+    .largest-podium .card:not(:first-child) img {
+        height: 170px;
+    }
+
+    .largest-year,
+    .largest-table .largest-until,
+    .largest-table .advent-thumb {
+        display: none;
+    }
+
+    .largest-table {
+        font-size: .78rem;
+    }
+
+    .largest-table th,
+    .largest-table td {
+        padding: .5rem .25rem;
+    }
+
+    .largest-table th {
+        font-size: .58rem;
+        letter-spacing: 0;
+        white-space: normal;
+    }
+
+    .largest-table th:last-child {
+        font-size: 0;
+    }
+
+    .largest-table .advent-name small {
+        display: block;
+    }
+
+    .largest-table .largest-state {
+        padding: 2px 8px;
+        border-radius: 10px;
+        font-size: .7rem;
+        line-height: 1.2;
+        white-space: normal;
+    }
+
+    .largest-place {
+        width: 22px;
+    }
+}

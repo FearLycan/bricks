@@ -99,6 +99,10 @@ Narzędzia admina są w backendzie (admin.brickatlas.shop, `backend/modules/admi
 
 Strona roku `/lego/releases/2027` (`ReleaseCalendar::years()`, widok `release-year.php`): tabela serie × miesiące + „bez daty”, od `MIN_YEAR_SETS` (50) zestawów. Zestawy bez daty liczą się tylko w trwającym roku i później. Seria linkuje do `/lego/theme/<slug>?year=`. Osobnych stron serii w roku nie ma celowo: w 12.2026 powtarzałyby stronę stycznia, wrócić do tego, gdy dojdą letnie premiery.
 
+## Rankingi
+
+`/lego/largest` i `/lego/largest/<klucz>` (serie w `LargestSets::RANKINGS`, nowa seria = wpis tam): top 25 według liczby elementów, podium + tabela, filtr „tylko w sklepach”. Pomijane: pakiety (numery 66xxx i 7-cyfrowe, „Bundle”), rzeczy niesprzedawane, 40179. Dostępność z dat Brickset (`LargestSets::state`): bez `exit_date` zestaw uchodzi za dostępny 3 lata od rocznika. Linki: menu Kategorie, strona serii, `/lego/big-builds`, sitemapa. Style `css/largest.css`.
+
 ## Wycofania według roku
 
 `/lego/retiring/2027`: tabela na serię, termin w kolumnie, filtr lipiec / grudzień (JS, bez niego widać wszystko). Rok dostaje stronę sam, gdy ma ≥ `RetirementCalendar::MIN_SETS` (200) zestawów z `exit_date`, od `FIRST_YEAR` 2026; poniżej 404. Bez gratisów i dodatków. Po zakończeniu roku teksty same przechodzą na czas przeszły. `common/components/RetirementCalendar`, widok `retiring-year.php`, style w `releases.css`. Linki: `/lego/retiring-soon`, data wycofania na stronie zestawu, sitemapa. Daty są planowane, więc nie pisać „potwierdzone”.
