@@ -133,15 +133,16 @@ class SitemapController extends Controller
             ['/privacy',              'yearly',  '0.2'],
         ];
 
-        foreach (array_keys(\common\components\ReleaseCalendar::months()) as $month) {
+        foreach (\common\components\ReleaseCalendar::months() as $month => $info) {
             $past = $month < date('Y-m');
-            $static[] = ['/lego/releases/' . $month, $past ? 'monthly' : 'daily', $past ? '0.5' : '0.8'];
+            $static[] = ['/lego/releases/' . $month, $past ? 'monthly' : 'daily', $past ? '0.5' : '0.8', $info['updated']];
         }
 
-        foreach ($static as [$path, $changefreq, $priority]) {
+        foreach ($static as $entry) {
+            [$path, $changefreq, $priority] = $entry;
             yield [
                 'loc'        => $this->buildAbsoluteUrl($baseUrl, $path),
-                'lastmod'    => null,
+                'lastmod'    => $this->toSitemapDate($entry[3] ?? null),
                 'changefreq' => $changefreq,
                 'priority'   => $priority,
             ];

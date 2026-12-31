@@ -94,7 +94,7 @@ Narzędzia admina są w backendzie (admin.brickatlas.shop, `backend/modules/admi
 
 ## Premiery według miesięcy
 
-`/lego/releases` (lista miesięcy) i `/lego/releases/2027-01`. Strona miesiąca powstaje sama, gdy ma ≥ `ReleaseCalendar::MIN_SETS` (10) zestawów od 30 elementów (bez dodatków do gazetek i promocyjnych), od `FIRST_MONTH` 2026-01; poniżej progu 404. `common/components/ReleaseCalendar` (dane, cache 30 min, `HIGHLIGHTS` = ręcznie wybrane zestawy do „Najciekawsze premiery”), `frontend/components/ReleasePage` (`intro()` = opcjonalny ręczny wstęp, ceny: EUR z DE dla pl/de/fr/es/it, USD dla en/ja). Linki: menu Kategorie, „Zobacz wszystkie” przy Nowościach i Wkrótce na stronie głównej, data premiery na stronie zestawu, sitemapa.
+`/lego/releases` (lista miesięcy) i `/lego/releases/2027-01`. Strona miesiąca powstaje sama, gdy ma ≥ `ReleaseCalendar::MIN_SETS` (10) zestawów od 30 elementów (bez dodatków do gazetek i promocyjnych), od `FIRST_MONTH` 2026-01; poniżej progu 404. `common/components/ReleaseCalendar` (dane, cache 30 min, `HIGHLIGHTS` = ręcznie wybrane zestawy do „Najciekawsze premiery”), `frontend/components/ReleasePage` (`intro()` = opcjonalny ręczny wstęp, ceny: EUR z DE dla pl/de/fr/es/it, USD dla en/ja). Linki: menu Kategorie, „Zobacz wszystkie” przy Nowościach i Wkrótce na stronie głównej, data premiery na stronie zestawu, sitemapa. Baner na stronie głównej (`_releases-banner.php`) w miejscu sezonowego, gdy nie trwa żadne wydarzenie: do 20. bieżący miesiąc, potem następny, min. `MIN_FEATURED` (20) zestawów; gdy pokazuje przyszły miesiąc, sekcja „Wkrótce” znika. Poradniki na stronie głównej: wszystkie w listopadzie i do 24.12, poza tym dwa + link do `/lego/gifts`.
 
 ## Brickset z innej maszyny (push)
 

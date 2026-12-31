@@ -38,6 +38,10 @@ $isGuest = Yii::$app->user->isGuest;
 $releaseRoute = static fn(?string $month): ?array => $month !== null ? ['/lego/lego/release-month', 'month' => $month] : null;
 $latestReleases = $releaseRoute(ReleaseCalendar::latestStarted());
 $upcomingReleases = $releaseRoute(ReleaseCalendar::nextUpcoming());
+// Releases banner: only while no seasonal event takes the place.
+$featuredMonth = empty($seasonalSpotlight) ? ReleaseCalendar::featuredMonth() : null;
+// "Coming soon" would list the same sets as a banner about a future month.
+$showComingSoon = $featuredMonth === null || $featuredMonth <= date('Y-m');
 ?>
 
 <div class="bricks-homepage">
@@ -67,6 +71,13 @@ $upcomingReleases = $releaseRoute(ReleaseCalendar::nextUpcoming());
     <?= $this->render('_section-nav') ?>
 
     <?= $this->render('_seasonal-spotlight', ['event' => $seasonalSpotlight]) ?>
+
+    <?php if ($featuredMonth !== null): ?>
+        <?= $this->render('_releases-banner', [
+                'month'      => $featuredMonth,
+                'excludeIds' => array_map(static fn($s): int => (int)$s->id, $heroSlides ?? []),
+        ]) ?>
+    <?php endif; ?>
 
     <?php // During the gift season the Christmas banner already holds the guide picker. ?>
     <?php if (!(($seasonalSpotlight['key'] ?? '') === 'christmas' && \frontend\components\GiftGuide::isGiftSeason())): ?>
@@ -115,7 +126,7 @@ $upcomingReleases = $releaseRoute(ReleaseCalendar::nextUpcoming());
     <?= $this->render('_section-slider', [
             'title'     => T::tr('Coming soon'),
             'sectionId' => 'coming-soon',
-            'items'     => $comingSoon,
+            'items'     => $showComingSoon ? $comingSoon : [],
             'seeAllUrl' => $upcomingReleases,
     ]) ?>
 

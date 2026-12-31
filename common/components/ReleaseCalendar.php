@@ -20,6 +20,10 @@ final class ReleaseCalendar
     public const FIRST_MONTH = '2026-01';
     public const MIN_SETS = 10;
     public const MIN_PIECES = 30;
+    /** The homepage banner skips months with fewer sets than this. */
+    public const MIN_FEATURED = 20;
+    /** From the day after this one the banner looks ahead to the next month. */
+    private const FEATURE_CURRENT_UNTIL = 20;
 
     /** `set.availability` values that are not releases of their own. Gifts with purchase stay on the list. */
     private const EXCLUDED_AVAILABILITY = ['Magazine gift', 'Promotional', 'Insiders Reward'];
@@ -34,13 +38,13 @@ final class ReleaseCalendar
     /**
      * Months that have a page, oldest first.
      *
-     * @return array<string, array{count: int, themes: string[], covers: int[]}> "2027-01" => ...
+     * @return array<string, array{count: int, themes: string[], covers: int[], updated: ?string}> "2027-01" => ...
      */
     public static function months(): array
     {
-        return Yii::$app->cache->getOrSet(['release-calendar', 1, self::FIRST_MONTH, self::MIN_SETS], static function (): array {
+        return Yii::$app->cache->getOrSet(['release-calendar', 2, self::FIRST_MONTH, self::MIN_SETS], static function (): array {
             $rows = self::query()
-                ->select(['s.id', 's.number', 's.pieces', 's.availability', 's.launch_date', 'theme' => 't.name'])
+                ->select(['s.id', 's.number', 's.pieces', 's.availability', 's.launch_date', 's.updated_at', 's.created_at', 'theme' => 't.name'])
                 ->andWhere(['>=', 's.launch_date', self::FIRST_MONTH . '-01'])
                 ->orderBy(['s.launch_date' => SORT_ASC, 's.pieces' => SORT_DESC, 's.id' => SORT_ASC])
                 ->asArray()->all();
@@ -60,6 +64,7 @@ final class ReleaseCalendar
                     'count'  => count($sets),
                     'themes' => array_map('strval', array_keys(array_slice($themes, 0, 4, true))),
                     'covers' => array_map(static fn(array $s): int => (int)$s['id'], self::pickHighlights($month, $sets, 3)),
+                    'updated' => max(array_map(static fn(array $s): string => (string)($s['updated_at'] ?? $s['created_at']), $sets)) ?: null,
                 ];
             }
             ksort($out);
@@ -105,6 +110,30 @@ final class ReleaseCalendar
         $upcoming = array_filter(array_keys(self::months()), static fn(string $m): bool => $m > $thisMonth);
 
         return $upcoming === [] ? null : min($upcoming);
+    }
+
+    /**
+     * Month for the homepage banner: the current one until the 20th, then the next one
+     * that has a page; the other of the two when the first is missing or too small.
+     */
+    public static function featuredMonth(?\DateTimeImmutable $today = null): ?string
+    {
+        $today ??= new \DateTimeImmutable('today');
+        $current = $today->format('Y-m');
+
+        return self::chooseFeatured(self::months(), $current, self::nextUpcoming($current), (int)$today->format('j'));
+    }
+
+    /** @param array<string, array{count: int}> $months */
+    public static function chooseFeatured(array $months, string $current, ?string $next, int $day): ?string
+    {
+        foreach ($day <= self::FEATURE_CURRENT_UNTIL ? [$current, $next] : [$next, $current] as $month) {
+            if ($month !== null && ($months[$month]['count'] ?? 0) >= self::MIN_FEATURED) {
+                return $month;
+            }
+        }
+
+        return null;
     }
 
     /**
