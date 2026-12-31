@@ -2,6 +2,7 @@
 
 namespace console\controllers;
 
+use common\components\brickset\BricksetDates;
 use common\enums\image\KindEnum;
 use common\enums\image\TypeEnum;
 use common\enums\StatusEnum;
@@ -144,12 +145,15 @@ class BricksetController extends Controller
      *
      *   php yii brickset/push            sets updated in the last 2 days
      *   php yii brickset/push --days=7
+     *   php yii brickset/push --year=2027   a whole year, whatever changed
      */
     public int $days = 2;
+    /** brickset/push: send every set of this year instead of the recently updated ones. */
+    public ?int $year = null;
 
     public function options($actionID): array
     {
-        return array_merge(parent::options($actionID), $actionID === 'push' ? ['days'] : []);
+        return array_merge(parent::options($actionID), $actionID === 'push' ? ['days', 'year'] : []);
     }
 
     public function actionPush(): int
@@ -162,12 +166,12 @@ class BricksetController extends Controller
             return ExitCode::CONFIG;
         }
         $updatedSince = (new \DateTimeImmutable('-' . max(1, $this->days) . ' days', new \DateTimeZone('UTC')))->format('Y-m-d');
+        $filter = $this->year !== null ? ['year' => $this->year] : ['updatedSince' => $updatedSince];
 
         $sets = [];
         $page = 1;
         do {
-            $response = $this->sendRequest('getSets', ['params' => Json::encode([
-                'updatedSince' => $updatedSince,
+            $response = $this->sendRequest('getSets', ['params' => Json::encode($filter + [
                 'pageSize'     => self::PAGE_SIZE,
                 'pageNumber'   => $page++,
                 'extendedData' => 1,
@@ -175,7 +179,12 @@ class BricksetController extends Controller
             $batch = $response['sets'] ?? [];
             $sets = array_merge($sets, $batch);
         } while (count($batch) >= self::PAGE_SIZE && $page <= self::MAX_PAGES && !$this->samePageAgain($batch));
-        $this->stdout(count($sets) . " sets updated since {$updatedSince}\n");
+        $this->stdout(count($sets) . ($this->year !== null ? " sets of {$this->year}\n" : " sets updated since {$updatedSince}\n"));
+        $this->stdout(sprintf(
+            "without a photo (hidden on the site): %d, release date taken from a preorder listing: %d\n",
+            count(array_filter($sets, static fn(array $s): bool => empty($s['image']['imageURL']))),
+            count(array_filter($sets, BricksetDates::isPreorderListing(...))),
+        ));
         if ($sets === []) {
             return ExitCode::OK;
         }
@@ -401,9 +410,8 @@ class BricksetController extends Controller
             $legoSet->price = (int)round(((float)$set['LEGOCom']['US']['retailPrice']) * 100);
         }
 
-        $legoSet->launch_date = $this->parseBricksetDate($set['launchDate'] ?? null)
-            ?? $this->parseBricksetDate($set['LEGOCom']['US']['dateFirstAvailable'] ?? null);
-        $legoSet->exit_date = $this->parseBricksetDate($set['exitDate'] ?? null);
+        $legoSet->launch_date = BricksetDates::launchDate($set);
+        $legoSet->exit_date = BricksetDates::parse($set['exitDate'] ?? null);
 
         $legoSet->age = $set['ageRange']['min'] ?? 0;
         $legoSet->rating = $set['rating'] ?? 0;
@@ -549,20 +557,6 @@ class BricksetController extends Controller
             $legoTheme->year_from = (int)($theme['yearFrom'] ?? 0);
             $legoTheme->save();
         }
-    }
-
-    private function parseBricksetDate(mixed $value): ?string
-    {
-        if (!is_string($value) || $value === '') {
-            return null;
-        }
-
-        $date = date_create($value);
-        if ($date === false) {
-            return null;
-        }
-
-        return $date->format('Y-m-d');
     }
 
     /**

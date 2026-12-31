@@ -184,7 +184,7 @@ final class LegoInterests
                 'key'         => 'retiring-soon',
                 'group'       => T::tr('Deals'),
                 'name'        => T::tr('Retiring Soon'),
-                'description' => T::tr('Sets approaching retirement, when prices usually start to climb.'),
+                'description' => T::tr('Sets LEGO plans to retire in the coming months.'),
                 'url'         => ['/lego/retiring-soon'],
                 'icon'        => 'ph ph-hourglass-medium',
                 'modifier'    => 'retiring',
