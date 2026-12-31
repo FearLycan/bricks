@@ -227,7 +227,9 @@ $queueOfferImportModalUrl = Url::to(['/management/queue-offer-import-modal', 'se
                             <?php if ($model->launch_date !== null): ?>
                                 <?= Html::a(
                                         Html::encode(date('d.m.Y', strtotime($model->launch_date))),
-                                        Url::to([
+                                        \common\components\ReleaseCalendar::has(substr((string)$model->launch_date, 0, 7))
+                                                ? Url::to(['/lego/lego/release-month', 'month' => substr((string)$model->launch_date, 0, 7)])
+                                                : Url::to([
                                                 '/lego',
                                                 'year'  => (int)date('Y', strtotime($model->launch_date)),
                                                 'month' => (int)date('n', strtotime($model->launch_date)),

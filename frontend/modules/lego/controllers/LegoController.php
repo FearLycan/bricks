@@ -35,6 +35,7 @@ class LegoController extends Controller
                         'actions' => [
                             'index', 'view', 'minifig', 'offer-reviews-modal', 'promo', 'new', 'tag',
                             'magazines', 'exclusive', 'retiring-soon', 'audience', 'gift-guide', 'gifts', 'advent-calendars',
+                            'releases', 'release-month',
                         ],
                         'roles'   => ['?', '@'],
                     ],
@@ -200,6 +201,32 @@ class LegoController extends Controller
             'year'      => $year,
             'calendars' => \frontend\components\AdventCalendars::load($year),
             'daysLeft'  => \frontend\components\AdventCalendars::daysToFirstDoor(),
+        ]);
+    }
+
+    /** Months with a release list (/lego/releases), newest first. */
+    public function actionReleases(): string
+    {
+        $months = array_reverse(\common\components\ReleaseCalendar::months(), true);
+        $ids = array_merge([], ...array_column($months, 'covers'));
+
+        return $this->render('releases', [
+            'months' => $months,
+            'covers' => $ids === [] ? [] : Set::find()->with(['mainImageRelation'])->where(['id' => $ids])->indexBy('id')->all(),
+        ]);
+    }
+
+    /** Sets launched in one month, by theme (/lego/releases/2027-01). */
+    public function actionReleaseMonth(string $month): string
+    {
+        if (!\common\components\ReleaseCalendar::has($month)) {
+            $this->notFound();
+        }
+
+        return $this->render('release-month', [
+            'month'      => $month,
+            'sets'       => \common\components\ReleaseCalendar::sets($month),
+            'neighbours' => \common\components\ReleaseCalendar::neighbours($month),
         ]);
     }
 

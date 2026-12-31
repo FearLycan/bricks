@@ -1,5 +1,6 @@
 <?php
 
+use common\components\ReleaseCalendar;
 use common\models\Theme;
 use frontend\components\T;
 use yii\web\View;
@@ -32,6 +33,11 @@ $this->params['fullWidth'] = true;
 $this->registerCssFile('@web/css/homepage.css', ['depends' => [\frontend\assets\AppAsset::class]]);
 
 $isGuest = Yii::$app->user->isGuest;
+
+// "See all" of the two release sliders: this month's list and the next month's list.
+$releaseRoute = static fn(?string $month): ?array => $month !== null ? ['/lego/lego/release-month', 'month' => $month] : null;
+$latestReleases = $releaseRoute(ReleaseCalendar::latestStarted());
+$upcomingReleases = $releaseRoute(ReleaseCalendar::nextUpcoming());
 ?>
 
 <div class="bricks-homepage">
@@ -75,7 +81,7 @@ $isGuest = Yii::$app->user->isGuest;
             'title'       => T::tr('New arrivals'),
             'sectionId'   => 'new-arrivals',
             'items'       => $newArrivals,
-            'seeAllUrl'   => ['/lego'],
+            'seeAllUrl'   => $latestReleases ?? ['/lego'],
             'seeAllLabel' => T::tr('See all'),
     ]) ?>
 
@@ -110,6 +116,7 @@ $isGuest = Yii::$app->user->isGuest;
             'title'     => T::tr('Coming soon'),
             'sectionId' => 'coming-soon',
             'items'     => $comingSoon,
+            'seeAllUrl' => $upcomingReleases,
     ]) ?>
 
     <?php // Set finder CTA below the lists: for people who scrolled and did not pick anything. ?>

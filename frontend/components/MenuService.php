@@ -25,6 +25,7 @@ final class MenuService
 
         $items = [
             $gifts,
+            $this->item(T::tr('New LEGO sets by month'), ['/lego/lego/releases'], 'ph ph-calendar-dots'),
             $this->item(T::tr('Magazines'), ['/lego/magazines'], 'ph ph-newspaper'),
             $this->item(T::tr('Polybags'), ['/lego/tag/polybag'], 'ph ph-bag'),
             $this->item(T::tr('Gift with Purchase'), ['/lego/tag/gift-with-purchase'], 'ph ph-gift'),

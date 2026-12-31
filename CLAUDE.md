@@ -92,6 +92,10 @@ Narzędzia admina są w backendzie (admin.brickatlas.shop, `backend/modules/admi
 - **Harmonogram** w `console/config/schedule.php`, w crontabie jedna linia `php yii schedule/run`. Nowe zadanie = wpis tam + deploy. Podgląd: `schedule/list`.
 - **Alerty**: `health/check` co godzinę (Brickset, sitemap, zakresy BotGuard, fala błędów w tabeli `log`, zadania harmonogramu) i maile o błędach PHP max 1 na 15 min (`ThrottledEmailTarget`). Adresat: `alerts.email` w `common/config/params-local.php` (puste = wyłączone).
 
+## Premiery według miesięcy
+
+`/lego/releases` (lista miesięcy) i `/lego/releases/2027-01`. Strona miesiąca powstaje sama, gdy ma ≥ `ReleaseCalendar::MIN_SETS` (10) zestawów od 30 elementów (bez dodatków do gazetek i promocyjnych), od `FIRST_MONTH` 2026-01; poniżej progu 404. `common/components/ReleaseCalendar` (dane, cache 30 min, `HIGHLIGHTS` = ręcznie wybrane zestawy do „Najciekawsze premiery”), `frontend/components/ReleasePage` (`intro()` = opcjonalny ręczny wstęp, ceny: EUR z DE dla pl/de/fr/es/it, USD dla en/ja). Linki: menu Kategorie, „Zobacz wszystkie” przy Nowościach i Wkrótce na stronie głównej, data premiery na stronie zestawu, sitemapa.
+
 ## Brickset z innej maszyny (push)
 
 Od 31.12.2026 Cloudflare odrzuca zapytania z serwera do brickset.com (403). Obejście bez proxy: `php yii brickset/push [--days=2]` uruchamiane lokalnie (tam gdzie Brickset odpowiada) pobiera zmienione zestawy, pyta serwer `POST /api/brickset/needs`, które potrzebują zdjęć/instrukcji, dociąga je i wysyła `POST /api/brickset/import`; serwer zapisuje paczkę w `console/runtime/brickset-bundles` i w tle odpala `brickset/import-bundles` (ta sama logika co sync, odpowiedzi API z paczki). Token: `brickset.pushToken` (≥32 znaki) w `frontend/config/params-local.php` na serwerze i w `common/config/params-local.php` lokalnie (+ `brickset.*`). Pusty token = API wyłączone (404). `frontend/controllers/BricksetPushController`, `common/components/brickset/BricksetMedia`.
