@@ -53,7 +53,7 @@ $this->params['breadcrumbs'][] = T::tr('On Sale');
                 <?= Html::encode(T::tr('We are adding offers from more stores, including Polish and European retailers. In the meantime, take a look at:')) ?>
             </p>
             <div class="d-flex flex-wrap justify-content-center gap-2">
-                <?= Html::a(Html::encode(T::tr('New arrivals')), ['/lego/new'], ['class' => 'btn btn-danger']) ?>
+                <?= Html::a(Html::encode(T::tr('New arrivals')), ['/lego/lego/releases'], ['class' => 'btn btn-danger']) ?>
                 <?= Html::a(Html::encode(T::tr('Sets retiring soon')), ['/lego/retiring-soon'], ['class' => 'btn btn-outline-secondary']) ?>
                 <?= Html::a(Html::encode(T::tr('Browse all sets')), ['/lego'], ['class' => 'btn btn-outline-secondary']) ?>
             </div>

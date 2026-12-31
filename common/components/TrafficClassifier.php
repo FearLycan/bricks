@@ -51,6 +51,8 @@ final class TrafficClassifier
         'lego/lego/advent-calendars' => 'guide',
         'lego/lego/retiring-soon'    => 'hub',
         'lego/lego/new'              => 'hub',
+        'lego/lego/releases'         => 'hub',
+        'lego/lego/release-month'    => 'hub',
         'lego/lego/exclusive'        => 'hub',
         'lego/lego/promo'            => 'hub',
         'lego/lego/magazines'        => 'hub',

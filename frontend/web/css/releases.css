@@ -1,0 +1,231 @@
+/* Releases by month (/lego/releases, /lego/releases/2027-01). Loaded after gift-guide.css. */
+
+.bricks-page-hero--releases {
+    background: #123a6b linear-gradient(135deg, #123a6b 0%, #1f6fb2 100%);
+}
+
+.bricks-page-hero--releases .bricks-page-hero-eyebrow {
+    color: #ffd502;
+}
+
+.release-pager {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: .75rem;
+    margin-bottom: 2rem;
+    font-size: .95rem;
+}
+
+.release-pager > :last-child {
+    text-align: right;
+}
+
+.release-pager a {
+    display: inline-flex;
+    align-items: center;
+    gap: .25rem;
+    color: #1b1f3b;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.release-pager a:hover {
+    text-decoration: underline;
+}
+
+.release-intro {
+    max-width: 820px;
+    line-height: 1.6;
+}
+
+.release-facts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: .75rem;
+}
+
+.release-fact {
+    padding: .75rem .9rem;
+    border: 1px solid #e9e4d8;
+    border-radius: 14px;
+    background: #fff;
+}
+
+.release-fact b {
+    display: block;
+    font-size: 1.5rem;
+    line-height: 1.15;
+}
+
+.release-fact span {
+    color: #5b6077;
+    font-size: .85rem;
+}
+
+.release-highlights {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1rem;
+}
+
+.release-highlights .card {
+    color: inherit;
+    text-decoration: none;
+}
+
+.release-highlights .set-card-img-wrap {
+    display: block;
+}
+
+.release-highlight-facts {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: .1rem .6rem;
+    margin-top: .5rem;
+}
+
+.release-highlight-facts span {
+    color: #5b6077;
+    font-size: .85rem;
+}
+
+.release-jump {
+    margin-bottom: 2.5rem;
+}
+
+.release-jump small {
+    color: #5b6077;
+}
+
+.release-theme {
+    scroll-margin-top: 120px;
+}
+
+.release-theme-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: .25rem .6rem;
+    margin-bottom: .5rem;
+}
+
+.release-theme-head .gift-guide-h2 {
+    margin-bottom: 0;
+}
+
+.release-theme-head small {
+    color: #5b6077;
+}
+
+.release-theme-head a {
+    margin-left: auto;
+    font-size: .88rem;
+    font-weight: 600;
+}
+
+.release-table {
+    table-layout: fixed;
+}
+
+.release-table th:nth-child(2) { width: 100px; }
+.release-table th:nth-child(3) { width: 80px; }
+.release-table th:nth-child(4) { width: 150px; }
+.release-table th:nth-child(5) { width: 210px; }
+
+.release-table td:first-child {
+    white-space: normal;
+}
+
+.release-table .release-num {
+    text-align: right;
+}
+
+/* Same colours as .set-card-availability-badge on the set cards. */
+.release-label {
+    display: inline-block;
+    padding: 2px 10px;
+    border-radius: 20px;
+    font-size: .75rem;
+    font-weight: 700;
+    letter-spacing: .02em;
+    white-space: normal;
+}
+
+.release-label--wide {
+    background: #eef0f3;
+    color: #475066;
+}
+
+.release-label--limited {
+    background: #d1fae5;
+    color: #065f46;
+}
+
+.release-label--exclusive {
+    border: 1px solid #fcd34d;
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.release-label--gwp {
+    background: #6d28d9;
+    color: #fff;
+}
+
+.release-legend {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: .6rem 1.5rem;
+    margin-bottom: 1rem;
+    font-size: .9rem;
+}
+
+.release-legend > div {
+    display: flex;
+    align-items: baseline;
+    gap: .6rem;
+}
+
+.release-legend dt {
+    flex: 0 0 auto;
+}
+
+.release-legend dd {
+    margin: 0;
+    color: #5b6077;
+}
+
+.release-month-card {
+    --gh-accent: #1f6fb2;
+    --gh-soft: #e8f1fa;
+}
+
+@media (max-width: 767.98px) {
+    .release-highlights {
+        grid-template-columns: repeat(2, 1fr);
+        gap: .75rem;
+    }
+
+    .release-legend {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 575.98px) {
+    .release-pager {
+        font-size: .82rem;
+    }
+
+    .release-table .release-wide-only {
+        display: none;
+    }
+
+    .release-table th:nth-child(4) { width: 84px; }
+    .release-table th:nth-child(5) { width: 104px; }
+
+    .release-label {
+        padding: 2px 8px;
+        font-size: .68rem;
+    }
+}
