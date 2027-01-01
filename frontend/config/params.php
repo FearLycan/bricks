@@ -13,7 +13,7 @@ return [
 
     // Bot diagnostics: page-view fingerprints in @runtime/fingerprints until
     // this moment (UTC), then off. '' = off. See RequestFingerprintLog.
-    'fingerprintLog.until' => '2026-11-23 12:00:00 UTC',
+    'fingerprintLog.until' => '2027-01-02 01:00:00 UTC',
 
     // BotGuard (see frontend\components\BotGuard): networks answered with 403
     // (abusive scrapers seen in the fingerprint log, 11.2026) and page views
