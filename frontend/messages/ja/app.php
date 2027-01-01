@@ -1570,4 +1570,12 @@ return [
     'Button not working? Copy this address into your browser:' => 'ボタンが機能しない場合は、このアドレスをブラウザにコピーしてください：',
     'This email was sent by {app}.' => 'このメールは{app}から送信されました。',
     'User account (optional): email address, username and the settings, reviews and lists you save, plus basic account statistics: when you signed in and last visited, how many days you were active, your language and type of device. You can ask us to delete your account at any time.' => 'ユーザーアカウント（任意）：メールアドレス、ユーザー名、保存した設定・レビュー・リスト、および基本的な利用統計（ログイン日時、最終訪問日時、利用日数、言語、端末の種類）。アカウントの削除はいつでもご依頼いただけます。',
+    'All' => 'すべて',
+    'All photos' => 'すべての写真',
+    'Photo {n} of {total}' => '写真 {n} / {total}',
+    'Show all' => 'すべて表示',
+    'The set' => 'セット本体',
+    'In action' => '使用イメージ',
+    'Box' => 'パッケージ',
+    'Dimensions' => 'サイズ',
 ];
