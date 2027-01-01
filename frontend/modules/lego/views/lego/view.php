@@ -86,44 +86,7 @@ $bestOfferId = $bestOffer?->id;
     <div class="row g-4 product">
         <div class="col-lg-7 lego-set">
             <div class="lego-gallery-card">
-                <div class="lego-gallery-main">
-                    <?php if ($model->images && count($model->images) > 1): ?>
-                        <button type="button" class="lego-gallery-nav lego-gallery-nav-prev"
-                                id="legoGalleryPrev"
-                                aria-label="<?= Html::encode(T::tr('Previous image')) ?>">
-                            <i class="ph ph-caret-left"></i>
-                        </button>
-                    <?php endif; ?>
-
-                    <?= Html::img($model->getDisplayMainImageUrl(), ['class' => 'lego-main-image', 'alt' => Html::encode($model->name), 'id' => 'legoMainImage', 'loading' => 'lazy']) ?>
-
-                    <?php if ($model->images && count($model->images) > 1): ?>
-                        <button type="button" class="lego-gallery-nav lego-gallery-nav-next"
-                                id="legoGalleryNext"
-                                aria-label="<?= Html::encode(T::tr('Next image')) ?>">
-                            <i class="ph ph-caret-right"></i>
-                        </button>
-                    <?php endif; ?>
-                </div>
-
-                <?php if ($model->images): ?>
-                    <div class="lego-gallery-thumbs is-collapsed" id="legoGalleryThumbs">
-                        <?php foreach ($model->images as $image): ?>
-                            <button class="lego-thumb <?= $model->getDisplayMainImage()?->id === $image->id ? 'is-active' : '' ?>" type="button" data-image-src="<?= Html::encode(Url::to($image->url)) ?>" aria-label="<?= Html::encode($model->name) ?>">
-                                <?= Html::img(Url::to($image->url), ['alt' => Html::encode($model->name), 'loading' => 'lazy']) ?>
-                            </button>
-                        <?php endforeach; ?>
-                    </div>
-                    <button
-                            type="button"
-                            class="btn btn-link btn-sm px-0 mt-2 text-decoration-none lego-gallery-thumbs-toggle d-none"
-                            id="legoGalleryThumbsToggle"
-                            aria-expanded="false">
-                        <span class="label-more"><?= T::tr('Show more') ?></span>
-                        <span class="label-less"><?= T::tr('Show less') ?></span>
-                    </button>
-                <?php endif; ?>
-
+                <?= $this->render('_gallery', ['model' => $model]) ?>
             </div>
         </div>
 
@@ -639,19 +602,12 @@ $bestOfferId = $bestOffer?->id;
 <?php InlineScript::begin(); ?>
 <script>
     (() => {
-        const mainImage = document.getElementById('legoMainImage');
-        const thumbnails = document.querySelectorAll('.lego-thumb');
         const zoomableImages = document.querySelectorAll('.js-zoomable-image');
         const tabTriggers = document.querySelectorAll('#legoProductTabs [data-bs-toggle="tab"]');
         const zoomModalElement = document.getElementById('imageZoomModal');
         const zoomModalImage = document.getElementById('imageZoomModalImage');
         const zoomPrev = document.getElementById('imageZoomPrev');
         const zoomNext = document.getElementById('imageZoomNext');
-        const galleryThumbs = document.getElementById('legoGalleryThumbs');
-        const galleryThumbsToggle = document.getElementById('legoGalleryThumbsToggle');
-        const galleryPrev = document.getElementById('legoGalleryPrev');
-        const galleryNext = document.getElementById('legoGalleryNext');
-        const galleryMain = document.querySelector('.lego-gallery-main');
         if (typeof bootstrap !== 'undefined' && tabTriggers.length > 0) {
             const activateTabFromHash = () => {
                 const {hash} = window.location;
@@ -783,122 +739,6 @@ $bestOfferId = $bestOffer?->id;
             });
         }
 
-        if (mainImage && thumbnails.length > 0) {
-            const normalizeUrl = (value) => {
-                if (!value) {
-                    return '';
-                }
-
-                try {
-                    return new URL(value, window.location.origin).href;
-                } catch (error) {
-                    return String(value);
-                }
-            };
-
-            const getThumbnailSources = () => {
-                return Array.from(thumbnails)
-                    .map((thumbnail) => thumbnail.dataset.imageSrc || '')
-                    .filter((source) => source !== '');
-            };
-
-            const setMainGalleryImage = (targetSrc) => {
-                if (!targetSrc) {
-                    return;
-                }
-
-                mainImage.setAttribute('src', targetSrc);
-                mainImage.dataset.zoomSrc = targetSrc;
-
-                const normalizedTarget = normalizeUrl(targetSrc);
-                thumbnails.forEach((item) => {
-                    item.classList.toggle('is-active', normalizeUrl(item.dataset.imageSrc || '') === normalizedTarget);
-                });
-            };
-
-            thumbnails.forEach((thumbnail) => {
-                thumbnail.addEventListener('click', () => {
-                    const targetSrc = thumbnail.dataset.imageSrc;
-
-                    setMainGalleryImage(targetSrc);
-                });
-            });
-
-            const moveGalleryBy = (step) => {
-                const sources = getThumbnailSources();
-                if (sources.length < 2) {
-                    return;
-                }
-
-                const currentSrc = normalizeUrl(mainImage.getAttribute('src') || '');
-                const currentIndex = sources.findIndex((source) => normalizeUrl(source) === currentSrc);
-                const safeIndex = currentIndex >= 0 ? currentIndex : 0;
-                const nextIndex = (safeIndex + step + sources.length) % sources.length;
-                setMainGalleryImage(sources[nextIndex]);
-            };
-
-            if (galleryPrev) {
-                galleryPrev.addEventListener('click', () => {
-                    moveGalleryBy(-1);
-                });
-            }
-
-            if (galleryNext) {
-                galleryNext.addEventListener('click', () => {
-                    moveGalleryBy(1);
-                });
-            }
-
-            if (galleryMain) {
-                let touchStartX = 0;
-                let touchStartY = 0;
-
-                galleryMain.addEventListener('touchstart', (event) => {
-                    const touch = event.changedTouches[0];
-                    if (!touch) {
-                        return;
-                    }
-
-                    touchStartX = touch.clientX;
-                    touchStartY = touch.clientY;
-                }, {passive: true});
-
-                galleryMain.addEventListener('touchend', (event) => {
-                    const touch = event.changedTouches[0];
-                    if (!touch) {
-                        return;
-                    }
-
-                    const deltaX = touch.clientX - touchStartX;
-                    const deltaY = touch.clientY - touchStartY;
-                    const absX = Math.abs(deltaX);
-                    const absY = Math.abs(deltaY);
-                    const swipeThreshold = 40;
-
-                    if (absX < swipeThreshold || absX <= absY) {
-                        return;
-                    }
-
-                    moveGalleryBy(deltaX < 0 ? 1 : -1);
-                }, {passive: true});
-            }
-        }
-
-        if (galleryThumbs && galleryThumbsToggle) {
-            const refreshGalleryToggle = () => {
-                const hasOverflow = galleryThumbs.scrollHeight > galleryThumbs.clientHeight + 1;
-                galleryThumbsToggle.classList.toggle('d-none', !hasOverflow);
-            };
-
-            galleryThumbsToggle.addEventListener('click', () => {
-                const isExpanded = galleryThumbs.classList.toggle('is-expanded');
-                galleryThumbs.classList.toggle('is-collapsed', !isExpanded);
-                galleryThumbsToggle.setAttribute('aria-expanded', isExpanded ? 'true' : 'false');
-            });
-
-            window.addEventListener('resize', refreshGalleryToggle);
-            refreshGalleryToggle();
-        }
     })();
 
     /* Tags list — collapse to N rows, reveal the toggle only on real overflow. */

@@ -321,117 +321,6 @@ a, button {
     display: flex;
 }
 
-.lego-product-page .lego-gallery-main {
-    background: transparent;
-    border-radius: 0.75rem;
-    min-height: 520px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 1rem;
-    position: relative;
-}
-
-.lego-product-page .lego-main-image {
-    width: 100%;
-    max-height: 500px;
-    object-fit: contain;
-}
-
-.lego-product-page .lego-gallery-nav {
-    position: absolute;
-    top: 50%;
-    transform: translateY(-50%);
-    width: 40px;
-    height: 40px;
-    border: 1px solid rgba(0, 0, 0, 0.12);
-    border-radius: 50%;
-    background: rgba(255, 255, 255, 0.92);
-    color: #212529;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    transition: background-color .2s ease, border-color .2s ease;
-    z-index: 2;
-}
-
-.lego-product-page .lego-gallery-nav:hover {
-    background: #ffffff;
-    border-color: rgba(0, 0, 0, 0.25);
-}
-
-.lego-product-page .lego-gallery-nav-prev {
-    left: 12px;
-}
-
-.lego-product-page .lego-gallery-nav-next {
-    right: 12px;
-}
-
-.lego-product-page .lego-gallery-thumbs {
-    margin-top: 1rem;
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(90px, 1fr));
-    gap: 0.75rem;
-}
-
-.lego-product-page .lego-gallery-thumbs.is-collapsed {
-    max-height: 200px;
-    overflow: hidden;
-    position: relative;
-}
-
-.lego-product-page .lego-gallery-thumbs.is-collapsed::after {
-    content: "";
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    height: 36px;
-    pointer-events: none;
-    background: linear-gradient(to bottom, rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.92));
-}
-
-.lego-product-page .lego-gallery-thumbs.is-expanded {
-    max-height: none;
-}
-
-.lego-product-page .lego-gallery-thumbs-toggle .label-less {
-    display: none;
-}
-
-.lego-product-page .lego-gallery-thumbs.is-expanded + .lego-gallery-thumbs-toggle .label-more {
-    display: none;
-}
-
-.lego-product-page .lego-gallery-thumbs.is-expanded + .lego-gallery-thumbs-toggle .label-less {
-    display: inline;
-}
-
-.lego-product-page .lego-thumb {
-    border: 2px solid #e5e8ed;
-    border-radius: 0.6rem;
-    background: #fff;
-    padding: 0.25rem;
-    transition: border-color .2s ease, transform .2s ease;
-}
-
-.lego-product-page .lego-thumb img {
-    width: 100%;
-    height: 80px;
-    object-fit: cover;
-    border-radius: 0.4rem;
-}
-
-.lego-product-page .lego-thumb:hover {
-    transform: translateY(-1px);
-    border-color: #0d6efd;
-}
-
-.lego-product-page .lego-thumb.is-active {
-    border-color: #0d6efd;
-}
-
 .lego-product-page .lego-info-card {
     padding: 1.5rem;
     position: sticky;
@@ -806,10 +695,6 @@ a, button {
 @media (max-width: 991.98px) {
     .lego-product-page .lego-info-card {
         position: static;
-    }
-
-    .lego-product-page .lego-gallery-main {
-        min-height: 360px;
     }
 }
 

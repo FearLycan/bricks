@@ -1570,4 +1570,12 @@ return [
     'Button not working? Copy this address into your browser:' => 'Il pulsante non funziona? Copia questo indirizzo nel browser:',
     'This email was sent by {app}.' => 'Questa email è stata inviata da {app}.',
     'User account (optional): email address, username and the settings, reviews and lists you save, plus basic account statistics: when you signed in and last visited, how many days you were active, your language and type of device. You can ask us to delete your account at any time.' => 'Account utente (facoltativo): indirizzo email, nome utente e le impostazioni, recensioni e liste che salvi, oltre a statistiche di base sull’account: data di accesso e dell’ultima visita, giorni di attività, lingua e tipo di dispositivo. Puoi chiederci di eliminare il tuo account in qualsiasi momento.',
+    'All' => 'Tutte',
+    'All photos' => 'Tutte le foto',
+    'Photo {n} of {total}' => 'Foto {n} di {total}',
+    'Show all' => 'Mostra tutte',
+    'The set' => 'Il set',
+    'In action' => 'In azione',
+    'Box' => 'Scatola',
+    'Dimensions' => 'Dimensioni',
 ];

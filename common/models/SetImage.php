@@ -111,6 +111,24 @@ class SetImage extends ActiveRecord
         return $image;
     }
 
+    /**
+     * Ready-made small version (about 240 px) on the Brickset image server. Its address
+     * follows from the full one, so nothing is stored. Views must fall back to the full
+     * photo when it does not load (see js/set-gallery.js).
+     */
+    public function getThumbUrl(): string
+    {
+        $url = (string)$this->url;
+        if (!str_starts_with($url, 'https://images.brickset.com/sets/')) {
+            return $url;
+        }
+        if (str_contains($url, '/sets/images/')) {
+            return str_replace('/sets/images/', '/sets/small/', $url);
+        }
+
+        return (string)preg_replace('~(/sets/AdditionalImages/[^/]+/)([^/]+)\.(jpe?g|png)$~i', '$1tn_$2_$3.jpg', $url);
+    }
+
     public function isMain(): bool
     {
         return KindEnum::tryFrom($this->kind) === KindEnum::MAIN;
