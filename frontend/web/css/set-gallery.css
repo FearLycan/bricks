@@ -261,14 +261,18 @@
 }
 
 @media (max-width: 767.98px) {
-    .set-gallery { display: flex; flex-direction: column-reverse; gap: .6rem; height: 400px; }
+    .set-gallery { display: flex; flex-direction: column-reverse; gap: .6rem; height: 450px; }
     .set-gallery--single { height: 320px; }
     .set-gallery-stage { flex: 1; }
     .set-gallery-rail { flex: none; flex-direction: row; overflow-x: auto; overflow-y: hidden; padding: 0 0 6px; }
     .set-gallery-rail .set-gallery-thumb { width: 76px; height: 56px; }
     .set-gallery-nav { display: none; }
-    .set-gallery-count { top: 18px; left: 8px; }
-    .set-gallery-all { top: 8px; right: 8px; min-height: 44px; }
+    /* Counter and button sit in a row under the photo: on a phone they would cover it. */
+    .set-gallery-stage.is-photo { background: #fff; }
+    .set-gallery:not(.set-gallery--single) .set-gallery-image { height: calc(100% - 54px); padding: 0; border-radius: .75rem; }
+    .set-gallery-count { top: auto; bottom: 9px; left: 0; }
+    .set-gallery-all { top: auto; right: 0; bottom: 0; min-height: 44px; border: 1px solid #d5dae1; background: #fff; color: var(--sg-ink); }
+    .set-gallery-all:hover { background: #f1f3f5; }
 
     .set-viewer-top { flex-wrap: wrap; gap: .5rem; padding: .6rem .75rem; }
     .set-viewer-name { flex: 1; }
