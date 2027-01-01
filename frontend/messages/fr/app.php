@@ -1574,4 +1574,5 @@ return [
     'If you did not ask for this, ignore this email. Your password will not change.' => 'Si vous n’êtes pas à l’origine de cette demande, ignorez cet e-mail. Votre mot de passe ne changera pas.',
     'Button not working? Copy this address into your browser:' => 'Le bouton ne fonctionne pas ? Copiez cette adresse dans votre navigateur :',
     'This email was sent by {app}.' => 'Cet e-mail a été envoyé par {app}.',
+    'User account (optional): email address, username and the settings, reviews and lists you save, plus basic account statistics: when you signed in and last visited, how many days you were active, your language and type of device. You can ask us to delete your account at any time.' => 'Compte utilisateur (facultatif) : adresse e-mail, nom d’utilisateur, réglages, avis et listes enregistrés, ainsi que des statistiques de base : date de connexion et de dernière visite, nombre de jours d’activité, langue et type d’appareil. Vous pouvez demander la suppression de votre compte à tout moment.',
 ];

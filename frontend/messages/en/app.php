@@ -1578,4 +1578,5 @@ return [
     'If you did not ask for this, ignore this email. Your password will not change.' => 'If you did not ask for this, ignore this email. Your password will not change.',
     'Button not working? Copy this address into your browser:' => 'Button not working? Copy this address into your browser:',
     'This email was sent by {app}.' => 'This email was sent by {app}.',
+    'User account (optional): email address, username and the settings, reviews and lists you save, plus basic account statistics: when you signed in and last visited, how many days you were active, your language and type of device. You can ask us to delete your account at any time.' => 'User account (optional): email address, username and the settings, reviews and lists you save, plus basic account statistics: when you signed in and last visited, how many days you were active, your language and type of device. You can ask us to delete your account at any time.',
 ];

@@ -30,6 +30,10 @@ return [
     'defaultRoute'        => 'admin/dashboard/index',
     'bootstrap'           => ['log'],
     'components'          => [
+        // Dates in the database are in local time (NOW()), not in UTC.
+        'formatter'    => [
+            'defaultTimeZone' => 'Europe/Warsaw',
+        ],
         'assetManager' => [
             'appendTimestamp' => true,
         ],

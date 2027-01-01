@@ -3,6 +3,7 @@
 namespace frontend\models;
 
 use common\models\User;
+use common\models\UserActivity;
 use yii\base\InvalidArgumentException;
 use yii\base\Model;
 
@@ -33,6 +34,12 @@ class VerifyEmailForm extends Model
         $user->removeVerificationToken();
         $user->generateAuthKey();
 
-        return $user->save() ? $user : null;
+        if (!$user->save()) {
+            return null;
+        }
+
+        UserActivity::recordVerified((int)$user->id);
+
+        return $user;
     }
 }

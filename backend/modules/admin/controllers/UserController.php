@@ -4,6 +4,7 @@ namespace backend\modules\admin\controllers;
 
 use backend\components\Controller;
 use backend\modules\admin\models\UserSearch;
+use backend\modules\admin\services\UserStats;
 use common\enums\UserRoleEnum;
 use common\models\User;
 use yii\filters\VerbFilter;
@@ -37,6 +38,8 @@ class UserController extends Controller
         return $this->render('index', [
             'searchModel'  => $searchModel,
             'dataProvider' => $dataProvider,
+            'summary'      => UserStats::summary(),
+            'content'      => UserStats::content(array_map('intval', $dataProvider->getKeys())),
         ]);
     }
 
@@ -45,7 +48,8 @@ class UserController extends Controller
         $model = $this->findModel($id);
 
         return $this->render('view', [
-            'model' => $model,
+            'model'   => $model,
+            'content' => UserStats::content([(int)$model->id])[(int)$model->id],
         ]);
     }
 

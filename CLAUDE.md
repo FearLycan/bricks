@@ -128,6 +128,8 @@ Od 31.12.2026 Cloudflare odrzuca zapytania z serwera do brickset.com (403). Obej
 - Maile kont: `frontend/components/AuthMailer` (szablony w `common/mail`, tłumaczone przez `T::tr`). `false` = nie wyszło, strona musi to powiedzieć. Test wysyłki z serwera: polecenie `mail/test <adres>` (też z panelu).
 - Nowe pole z hasłem lub tokenem = wpis w `common/config/log-mask.php`. Flagi ciasteczek: `common/config/cookie-params.php`.
 
+- Statystyki kont dla panelu: `common/models/UserActivity` (ostatnie logowanie, ostatnia wizyta, dni aktywności, język, urządzenie; bez IP i historii stron). Nowa dana o użytkowniku = aktualizacja `frontend/views/site/privacy.php`.
+
 ## Kliknięcia w sklepy
 
 `js/offer-tracking.js` przy kliknięciu „View offer” (`a.lego-offer-action`, `data-offer-id`) i „Check official LEGO price” (`a.lego-official-price`, `data-set-id`) wysyła `navigator.sendBeacon('/click')` (`frontend/controllers/ClickController`) oraz GA4 `offer_click`. Zestaw, sklep i cenę bierzemy z bazy. Admini pomijani, boty (UA, BotGuard, obcy referrer, >40/h z jednego połączenia) zapisywane z `is_bot = 1`. Raport: Store clicks w panelu (`/admin/click`). Nowy przycisk do sklepu = te same klasy i atrybuty `data-*`.
