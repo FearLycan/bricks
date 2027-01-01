@@ -167,7 +167,7 @@ $statAccentClasses = [
                                             ?>
                                             <span class="badge rounded-pill <?= $statusClass ?>"><?= Html::encode($import->getStatusLabel()) ?></span>
                                         </td>
-                                        <td><?= Html::encode((string)($import->updated_at ?? $import->created_at)) ?></td>
+                                        <td><?= Html::encode(Yii::$app->formatter->asDatetime($import->updated_at ?? $import->created_at)) ?></td>
                                     </tr>
                                 <?php endforeach; ?>
                                 </tbody>

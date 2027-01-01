@@ -17,7 +17,7 @@ $this->params['breadcrumbs'][] = $this->title;
     <h1 class="h4 mb-1"><?= Html::encode($m->subject) ?></h1>
     <p class="text-muted small">
         From <b><?= Html::encode($m->name) ?></b> &lt;<?= Html::a(Html::encode($m->email), 'mailto:' . $m->email . '?subject=' . rawurlencode('Re: ' . $m->subject)) ?>&gt;
-        · <?= Html::encode(date('Y-m-d H:i', (int)$m->created_at)) ?> · language <?= Html::encode((string)$m->lang) ?>
+        · <?= Html::encode(Yii::$app->formatter->asDatetime((int)$m->created_at)) ?> · language <?= Html::encode((string)$m->lang) ?>
     </p>
     <div class="border rounded p-3 bg-body-tertiary" style="white-space: pre-wrap;"><?= Html::encode($m->body) ?></div>
     <div class="d-flex gap-2 mt-3">

@@ -148,7 +148,7 @@ $this->registerJs(<<<'JS'
         var k = d.kpis, days = d.daily;
         var label = d.range.days === 1 ? 'Today compared with yesterday.' : 'Last ' + d.range.days + ' days compared with the ' + d.range.days + ' before.';
         document.getElementById('tr-sub').textContent = label + ' Counted on our server without cookies, so the consent banner does not hide anyone.';
-        document.getElementById('tr-updated').textContent = 'Updated ' + new Date(d.generatedAt).toLocaleTimeString([], {hour: '2-digit', minute: '2-digit'});
+        document.getElementById('tr-updated').textContent = 'Updated ' + new Date(d.generatedAt).toLocaleTimeString('pl-PL', {hour: '2-digit', minute: '2-digit'});
 
         var col = function (f) { return days.map(f); };
         var kpis = [
@@ -165,7 +165,7 @@ $this->registerJs(<<<'JS'
         kpis.forEach(function (c, i) { if (c[4] && sparks) spark('tr-spark-' + i, c[4], c[5]); });
 
         chart('tr-daily', {
-            data: {labels: days.map(function (x) { return new Date(x.day + 'T00:00:00').toLocaleDateString('en-GB', {day: 'numeric', month: 'short'}); }),
+            data: {labels: days.map(function (x) { return new Date(x.day + 'T00:00:00').toLocaleDateString('pl-PL', {day: '2-digit', month: '2-digit'}); }),
                 datasets: [
                     {type: 'bar', label: 'Visits', data: col(function (x) { return x.visits; }), backgroundColor: alpha('#f5b800', .65), hoverBackgroundColor: '#f5b800', borderRadius: 4, maxBarThickness: 48, order: 3},
                     {type: 'line', label: 'Page views', data: col(function (x) { return x.views; }), borderColor: '#94a3b8', backgroundColor: '#94a3b8', borderDash: [5, 4], borderWidth: 2, pointRadius: sparks ? 0 : 4, pointHoverRadius: 4, tension: .3, order: 2}

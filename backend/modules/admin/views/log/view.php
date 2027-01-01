@@ -27,9 +27,9 @@ $levelClass = match ($model->level) {
             <div class="text-body-secondary">
                 <span class="badge rounded-pill <?= $levelClass ?>"><?= Html::encode($model->getLevelLabel()) ?></span>
                 <span class="ms-2"><?= Html::encode($model->getSourceLabel()) ?></span>
-                <span class="ms-2"><?= Html::encode((string)$model->created_at) ?></span>
+                <span class="ms-2"><?= Html::encode(Yii::$app->formatter->asDatetime($model->created_at, 'dd.MM.yyyy HH:mm:ss')) ?></span>
                 <?php if ($model->isResolved()): ?>
-                    <span class="badge rounded-pill text-bg-success ms-2">Resolved at <?= Html::encode((string)$model->resolved_at) ?></span>
+                    <span class="badge rounded-pill text-bg-success ms-2">Resolved at <?= Html::encode(Yii::$app->formatter->asDatetime($model->resolved_at)) ?></span>
                 <?php endif; ?>
             </div>
         </div>
@@ -60,11 +60,11 @@ $levelClass = match ($model->level) {
                 <dd class="col-sm-10"><code><?= Html::encode($model->prefix ?: '-') ?></code></dd>
 
                 <dt class="col-sm-2">Occurred at</dt>
-                <dd class="col-sm-10"><?= Html::encode((string)$model->created_at) ?></dd>
+                <dd class="col-sm-10"><?= Html::encode(Yii::$app->formatter->asDatetime($model->created_at, 'dd.MM.yyyy HH:mm:ss')) ?></dd>
 
                 <?php if ($model->isResolved()): ?>
                     <dt class="col-sm-2">Resolved at</dt>
-                    <dd class="col-sm-10"><?= Html::encode((string)$model->resolved_at) ?></dd>
+                    <dd class="col-sm-10"><?= Html::encode(Yii::$app->formatter->asDatetime($model->resolved_at)) ?></dd>
                 <?php endif; ?>
             </dl>
         </div>

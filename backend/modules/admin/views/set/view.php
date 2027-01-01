@@ -238,7 +238,7 @@ $this->params['breadcrumbs'][] = $this->title;
                                         </td>
                                         <td><?= Html::encode((string)$import->attempts) ?></td>
                                         <td><?= Html::encode($import->error_message ?: '-') ?></td>
-                                        <td><?= Html::encode((string)($import->updated_at ?? $import->created_at)) ?></td>
+                                        <td><?= Html::encode(Yii::$app->formatter->asDatetime($import->updated_at ?? $import->created_at)) ?></td>
                                         <td class="text-end">
                                             <?php if ($import->status === SetOfferImportStatusEnum::AWAITING_REVIEW->value): ?>
                                                 <?= Html::a('Accept', ['/admin/set-offer-import/accept', 'id' => $import->id, 'returnUrl' => Url::to(['/admin/set/view', 'id' => $model->id, '#' => 'offers'])], [
@@ -283,8 +283,8 @@ $this->params['breadcrumbs'][] = $this->title;
                             'model'      => $model,
                             'options'    => ['class' => 'table table-sm detail-view backend-detail-view mb-0'],
                             'attributes' => [
-                                    'created_at',
-                                    'updated_at',
+                                    'created_at:datetime',
+                                    'updated_at:datetime',
                             ],
                     ]) ?>
                 </div>

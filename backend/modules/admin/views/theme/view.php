@@ -60,8 +60,8 @@ $this->params['breadcrumbs'][] = $this->title;
                     'hero_image',
                     'description:ntext',
                     'custom_css:ntext',
-                    'created_at',
-                    'updated_at',
+                    'created_at:datetime',
+                    'updated_at:datetime',
             ],
     ]) ?>
 </div>

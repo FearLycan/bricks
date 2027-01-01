@@ -37,7 +37,7 @@ $sqlBadge = ['OK' => 'success', 'REFUSED' => 'warning', 'ERROR' => 'danger'];
                     <?php foreach ($runs as $run):
                         $took = isset($run['finished']) ? max(0, (int)$run['finished'] - (int)$run['started']) : null; ?>
                         <tr>
-                            <td class="text-nowrap"><?= Html::encode(date('Y-m-d H:i:s', (int)$run['started'])) ?></td>
+                            <td class="text-nowrap"><?= Html::encode(Yii::$app->formatter->asDatetime((int)$run['started'], 'dd.MM.yyyy HH:mm:ss')) ?></td>
                             <td><code><?= Html::encode((string)$run['command']) ?></code></td>
                             <td><span class="badge text-bg-<?= $runBadge[$run['status']] ?? 'secondary' ?>"><?= Html::encode((string)$run['status']) ?><?= isset($run['exitCode']) && $run['exitCode'] !== 0 ? ' (' . (int)$run['exitCode'] . ')' : '' ?></span></td>
                             <td class="text-nowrap"><?= $took === null ? '–' : Html::encode($took . ' s') ?></td>
@@ -60,7 +60,7 @@ $sqlBadge = ['OK' => 'success', 'REFUSED' => 'warning', 'ERROR' => 'danger'];
                     <tbody>
                     <?php foreach ($queries as $q): ?>
                         <tr>
-                            <td class="text-nowrap small"><?= Html::encode($q['time']) ?></td>
+                            <td class="text-nowrap small"><?= Html::encode(Yii::$app->formatter->asDatetime($q['time'], 'dd.MM.yyyy HH:mm:ss')) ?></td>
                             <td class="text-nowrap small">
                                 <?php if ($q['result'] !== ''): ?><span class="badge text-bg-<?= $sqlBadge[$q['result']] ?? 'secondary' ?>"><?= Html::encode($q['result']) ?></span><?php endif; ?>
                                 <div class="text-muted"><?= Html::encode($q['detail']) ?></div>
