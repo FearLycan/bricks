@@ -29,9 +29,30 @@ body {
 
 .sidebar .nav-link {
     color: rgba(255, 255, 255, .85);
-    padding: .625rem .85rem;
+    padding: .32rem .85rem;
     border-radius: .5rem;
     transition: background-color .15s ease, color .15s ease;
+}
+
+.sidebar-heading {
+    margin: .7rem 0 .2rem;
+    padding: 0 .85rem;
+    color: #94a3b8;
+    font-size: .72rem;
+    font-weight: 600;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+}
+
+.sidebar-signout {
+    color: #cbd5e1;
+    font-size: .85rem;
+    text-decoration: none;
+}
+
+.sidebar-signout:hover {
+    color: #fff;
+    text-decoration: underline;
 }
 
 .sidebar .nav-link:hover,
