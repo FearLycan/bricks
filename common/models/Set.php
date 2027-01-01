@@ -46,7 +46,6 @@ use yii\helpers\Url;
  * @property SetImage[]       $images
  * @property SetMinifig[]     $setMinifigs
  * @property SetInstruction[] $setInstructions
- * @property SetOfferImport[] $setOfferImports
  * @property SetOffer[]       $setOffers
  * @property SetPrice[]       $setPrices
  * @property SetTag[]         $setTags
@@ -193,7 +192,7 @@ class Set extends ActiveRecord
      */
     /**
      * Public-facing offers: only from stores with status ACTIVE.
-     * Deactivating a store (e.g. AliExpress, which lists non-genuine bricks)
+     * Deactivating a store
      * hides its offers from set pages, promotions, feeds and structured data.
      */
     public function getSetOffers(): ActiveQuery
@@ -211,11 +210,6 @@ class Set extends ActiveRecord
     public function getAllSetOffers(): ActiveQuery
     {
         return $this->hasMany(SetOffer::class, ['set_id' => 'id'])->orderBy(['price' => SORT_ASC, 'id' => SORT_ASC]);
-    }
-
-    public function getSetOfferImports(): ActiveQuery
-    {
-        return $this->hasMany(SetOfferImport::class, ['set_id' => 'id'])->orderBy(['id' => SORT_DESC])->cache(self::RELATIONS_CACHE_DURATION);
     }
 
     /**

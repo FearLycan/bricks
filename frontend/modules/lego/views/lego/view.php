@@ -77,7 +77,6 @@ $promoPriceUsd = $model->getFormattedPromotionalPrice('USD');
 $basePriceUsd = $model->getFormattedPrice('USD');
 $savingsPercent = $model->getPromotionalSavingsPercent('USD');
 $bestOfferId = $bestOffer?->id;
-$queueOfferImportModalUrl = Url::to(['/management/queue-offer-import-modal', 'setId' => (int)$model->id]);
 
 ?>
 
@@ -319,12 +318,6 @@ $queueOfferImportModalUrl = Url::to(['/management/queue-offer-import-modal', 'se
                     <h3 class="h6 mb-0 text-body-secondary"><?= T::tr('Offers from other stores') ?></h3>
                     <?php if ($user?->isAdmin()): ?>
                         <div class="d-flex gap-2">
-                            <?= Html::a(T::tr('Add import link'), '#', [
-                                    'role'           => 'button',
-                                    'data-modal-url' => $queueOfferImportModalUrl,
-                                    'class'       => 'btn btn-sm btn-outline-primary js-load-modal',
-                                    'data-target' => '#mainModal',
-                            ]) ?>
                             <?= Html::a(T::tr('Add offer'), Yii::$app->backendUrlManager->createAbsoluteUrl([
                                     '/admin/set-offer/create',
                                     'setId' => (int)$model->id,]), [

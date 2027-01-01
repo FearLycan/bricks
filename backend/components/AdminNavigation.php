@@ -2,8 +2,6 @@
 
 namespace backend\components;
 
-use common\enums\SetOfferImportStatusEnum;
-use common\models\SetOfferImport;
 use yii\helpers\Html;
 
 /**
@@ -16,15 +14,7 @@ final class AdminNavigation
      */
     public static function items(string $controllerId, int $unreadMessages): array
     {
-        $failedImports = (int)SetOfferImport::find()
-            ->where(['status' => SetOfferImportStatusEnum::FAILED->value])
-            ->count();
-        $importUrl = ['/admin/set-offer-import/index'];
-        if ($failedImports > 0) {
-            $importUrl['SetOfferImportSearch[status]'] = SetOfferImportStatusEnum::FAILED->value;
-        }
-
-        // controller id => [label, icon, badge, url (default: the controller's index)]
+        // controller id => [label, icon, badge]; opens the controller's index
         $groups = [
             ''        => [
                 'dashboard' => ['Dashboard', 'speedometer2'],
@@ -36,9 +26,8 @@ final class AdminNavigation
                 'tag'         => ['Tags', 'tags'],
             ],
             'Offers'  => [
-                'store'            => ['Stores', 'shop'],
-                'set-offer-import' => ['Import links', 'link-45deg', $failedImports, $importUrl],
-                'click'            => ['Store clicks', 'cursor'],
+                'store' => ['Stores', 'shop'],
+                'click' => ['Store clicks', 'cursor'],
             ],
             'People'  => [
                 'user'    => ['Users', 'people'],
@@ -63,7 +52,7 @@ final class AdminNavigation
                     'label'       => '<i class="bi bi-' . $icon . '"></i> ' . Html::encode($label)
                         . ($badge > 0 ? ' <span class="badge rounded-pill text-bg-danger ms-1">' . $badge . '</span>' : ''),
                     'linkOptions' => ['class' => 'nav-link text-white'],
-                    'url'         => $page[3] ?? ['/admin/' . $id . '/index'],
+                    'url'         => ['/admin/' . $id . '/index'],
                     'active'      => $controllerId === $id,
                 ];
             }
