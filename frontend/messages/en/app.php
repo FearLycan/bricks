@@ -1583,4 +1583,5 @@ return [
     'Box' => '',
     'Dimensions' => '',
     'Menu' => '',
+    'View profile' => '',
 ];

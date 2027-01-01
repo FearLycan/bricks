@@ -1,11 +1,14 @@
 <?php
 
 use common\models\ContactMessage;
+use common\models\OwnedSet;
 use common\models\User;
+use common\models\Wishlist;
 use frontend\components\MenuService;
 use frontend\components\SeoHelper;
 use frontend\components\T;
 use yii\helpers\Html;
+use yii\helpers\Url;
 
 /**
  * Main menu on phones: a side panel. Desktop uses the navbar in main.php.
@@ -54,20 +57,35 @@ $flag = static fn(string $language): string => Html::img('@web/images/flags/' . 
         <div class="bricks-menu-foot">
             <div class="bricks-menu-account">
                 <?php if ($user instanceof User): ?>
-                    <p class="bricks-menu-heading bricks-menu-heading--name"><?= Html::encode($user->username) ?></p>
-                    <div class="bricks-menu-links">
-                        <?= Html::a(Html::encode(T::tr('Profile')), ['/user/profile']) ?>
-                        <?= Html::a(Html::encode(T::tr('Wishlist')), ['/wishlist/index']) ?>
-                        <?= Html::a(Html::encode(T::tr('Owned sets')), ['/owned-set/index']) ?>
-                        <?= Html::a(Html::encode(T::tr('Settings')), ['/user/settings']) ?>
-                        <?php if ($user->isAdmin()): ?>
-                            <?php $unread = ContactMessage::unreadCount(); ?>
-                            <?= Html::a(
-                                Html::encode(T::tr('Admin panel')) . ($unread > 0 ? ' <span class="badge text-bg-danger">' . $unread . '</span>' : ''),
-                                Yii::$app->backendUrlManager->createAbsoluteUrl(['/'])
-                            ) ?>
-                        <?php endif; ?>
-                        <?= Html::a(Html::encode(T::tr('Logout')), ['/auth/logout'], ['data-method' => 'post']) ?>
+                    <?php $unread = $user->isAdmin() ? ContactMessage::unreadCount() : 0; ?>
+                    <div class="bricks-menu-card">
+                        <a class="bricks-menu-profile" href="<?= Url::to(['/user/profile']) ?>">
+                            <span class="bricks-menu-avatar" aria-hidden="true"><?= Html::encode(mb_strtoupper(mb_substr((string)$user->username, 0, 1))) ?></span>
+                            <span class="bricks-menu-profile-text">
+                                <strong><?= Html::encode($user->username) ?></strong>
+                                <small><?= Html::encode(T::tr('View profile')) ?></small>
+                            </span>
+                            <i class="ph ph-caret-right" aria-hidden="true"></i>
+                        </a>
+                        <div class="bricks-menu-counts">
+                            <a href="<?= Url::to(['/wishlist/index']) ?>">
+                                <strong><i class="ph ph-heart" aria-hidden="true"></i><span data-menu-count="wishlist"><?= count(Wishlist::getCurrentUserSetIds()) ?></span></strong>
+                                <?= Html::encode(T::tr('Wishlist')) ?>
+                            </a>
+                            <a href="<?= Url::to(['/owned-set/index']) ?>">
+                                <strong><i class="ph ph-package" aria-hidden="true"></i><span data-menu-count="owned-set"><?= count(OwnedSet::getCurrentUserSetIds()) ?></span></strong>
+                                <?= Html::encode(T::tr('Owned sets')) ?>
+                            </a>
+                        </div>
+                        <div class="bricks-menu-actions">
+                            <a href="<?= Url::to(['/user/settings']) ?>"><i class="ph ph-gear" aria-hidden="true"></i><?= Html::encode(T::tr('Settings')) ?></a>
+                            <?php if ($user->isAdmin()): ?>
+                                <a href="<?= Html::encode(Yii::$app->backendUrlManager->createAbsoluteUrl(['/'])) ?>">
+                                    <i class="ph ph-speedometer" aria-hidden="true"></i>Admin<?= $unread > 0 ? '<span class="badge text-bg-danger">' . $unread . '</span>' : '' ?>
+                                </a>
+                            <?php endif; ?>
+                            <a href="<?= Url::to(['/auth/logout']) ?>" data-method="post"><i class="ph ph-sign-out" aria-hidden="true"></i><?= Html::encode(T::tr('Logout')) ?></a>
+                        </div>
                     </div>
                 <?php else: ?>
                     <div class="bricks-menu-auth">

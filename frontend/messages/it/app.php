@@ -1579,4 +1579,5 @@ return [
     'Box' => 'Scatola',
     'Dimensions' => 'Dimensioni',
     'Menu' => 'Menu',
+    'View profile' => 'Vedi profilo',
 ];

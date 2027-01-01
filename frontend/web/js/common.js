@@ -364,6 +364,16 @@
         document.getElementById('bricksMenuLanguages').addEventListener('shown.bs.collapse', (event) => {
             event.target.scrollIntoView({block: 'end', behavior: 'smooth'});
         });
+        // Keep the counters right after a set is added or removed without a page load.
+        $(document).on('ajaxSuccess', (event, xhr, settings, data) => {
+            const match = /\/(wishlist|owned-set)\/(toggle|remove)(?:\?|$)/.exec(settings.url || '');
+            const counter = match && mobileMenu.querySelector(`[data-menu-count="${match[1]}"]`);
+            if (!counter || !data || !data.success) {
+                return;
+            }
+            const added = match[2] === 'toggle' && Boolean(match[1] === 'wishlist' ? data.in_wishlist : data.is_owned);
+            counter.textContent = String(Math.max(0, Number(counter.textContent) + (added ? 1 : -1)));
+        });
         // Rotated to a width where the desktop menu takes over.
         window.matchMedia('(min-width: 768px)').addEventListener('change', () => panel.hide());
     }

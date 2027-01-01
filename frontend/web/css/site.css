@@ -1087,15 +1087,6 @@ a, button {
 
 .bricks-menu-foot { margin-top: auto; padding: 1rem; }
 
-.bricks-menu-heading {
-    margin: 0 0 0.5rem;
-    color: #64748b;
-    font-size: 0.75rem;
-    font-weight: 700;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-}
-
 .bricks-menu-row--language { border-top: 1px solid #eef0f3; border-bottom: 0; color: #4a5160; font-size: 0.92rem; }
 #bricksMenuLanguages { flex: none; }
 .bricks-menu-languages { padding: 0.25rem 1rem 1rem; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.5rem; }
@@ -1118,8 +1109,55 @@ a, button {
 .bricks-menu-languages a.is-active { border-color: #FFD700; background: #FFF6CC; }
 .bricks-menu-languages .bricks-flag { width: 26px; height: 17px; }
 
-.bricks-menu-account .bricks-menu-links { padding: 0; }
-.bricks-menu-heading--name { text-transform: none; letter-spacing: 0; color: #1a1a2e; font-size: 0.95rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bricks-menu-card { border: 1px solid #e2e6eb; border-radius: 0.9rem; padding: 0.75rem; }
+.bricks-menu-card a { color: #1a1a2e; text-decoration: none; }
+
+.bricks-menu-profile { display: flex; align-items: center; gap: 0.75rem; min-height: 48px; }
+.bricks-menu-profile > .ph { margin-left: auto; color: #64748b; }
+.bricks-menu-profile-text { min-width: 0; }
+.bricks-menu-profile-text strong { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 1.25; }
+.bricks-menu-profile-text small { color: #64748b; }
+
+.bricks-menu-avatar {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: #FFD700;
+    font-size: 1.15rem;
+    font-weight: 800;
+}
+
+.bricks-menu-counts { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; margin-top: 0.65rem; }
+.bricks-menu-counts a { border-radius: 0.65rem; padding: 0.6rem 0.75rem; background: #f5f6f8; color: #4a5160; font-size: 0.82rem; font-weight: 600; line-height: 1.25; }
+.bricks-menu-counts strong { display: flex; align-items: center; gap: 0.4rem; margin-bottom: 0.1rem; color: #1a1a2e; font-size: 1.25rem; font-variant-numeric: tabular-nums; }
+.bricks-menu-counts .ph { color: #4a5160; font-size: 1.15rem; }
+
+.bricks-menu-actions { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 0.5rem; margin-top: 0.5rem; }
+
+.bricks-menu-actions a {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.25rem;
+    min-height: 62px;
+    border: 1px solid #e2e6eb;
+    border-radius: 0.65rem;
+    padding: 0.3rem;
+    font-size: 0.78rem;
+    font-weight: 600;
+    line-height: 1.15;
+    text-align: center;
+}
+
+.bricks-menu-actions .ph { font-size: 1.35rem; }
+.bricks-menu-actions .badge { position: absolute; top: 5px; right: 6px; font-size: 0.68rem; }
+.bricks-menu-card a:active { background-color: #FFF6CC; }
+
 .bricks-menu-auth { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; }
 .bricks-menu-auth .btn { display: grid; place-items: center; min-height: 46px; padding-inline: 0.4rem; font-weight: 600; }
 
