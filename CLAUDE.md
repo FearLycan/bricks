@@ -123,7 +123,7 @@ Od 31.12.2026 Cloudflare odrzuca zapytania z serwera do brickset.com (403). Obej
 
 ## Listy w panelu admina
 
-Każda lista korzysta z `backend/components/grid/*`: `GridView` (wygląd, stopka, stronicowanie), `FilterBar` (filtry nad tabelą, nie `filterModel`), `DateColumn`, `StatusColumn` (włącznik), `ActionColumn` (ikony, `link()` / `post()` na dodatkowe). Nie używaj wprost `yii\grid\*`. Nazwa w pierwszej kolumnie = link `admin-name`, tekst pomocniczy = `admin-sub`. Menu: `backend/components/AdminNavigation::items()`.
+Każda lista korzysta z `backend/components/grid/*`: `GridView` (wygląd, stopka, stronicowanie), `FilterBar` (filtry nad tabelą, nie `filterModel`), `DateColumn`, `StatusColumn` (włącznik), `ActionColumn` (ikony, `link()` / `post()` na dodatkowe). Nie używaj wprost `yii\grid\*`. Nazwa w pierwszej kolumnie = link `admin-name`, tekst pomocniczy = `admin-sub`. Menu: `backend/components/AdminNavigation::items()`. Daty zawsze przez `Yii::$app->formatter->asDatetime()` (format `01.01.2027 02:52` ustawiony w `backend/config/main.php`).
 
 ## Logowanie i konta
 

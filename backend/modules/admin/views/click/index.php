@@ -91,12 +91,12 @@ $bar = static function (int $n, int $max): string {
             <h2 class="h6">Day by day</h2>
             <div class="d-flex align-items-end gap-1" style="height:120px">
                 <?php foreach ($series as $day => $n): ?>
-                    <div class="flex-fill bg-dark rounded-top" title="<?= Html::encode($day . ': ' . $n) ?>"
+                    <div class="flex-fill bg-dark rounded-top" title="<?= Html::encode(Yii::$app->formatter->asDate($day) . ': ' . $n) ?>"
                          style="min-width:2px;height:<?= $n > 0 ? max(3, (int)round($n / $maxDay * 100)) : 1 ?>%;opacity:<?= $n > 0 ? '.8' : '.12' ?>"></div>
                 <?php endforeach; ?>
             </div>
             <div class="d-flex justify-content-between text-body-secondary small mt-1">
-                <span><?= Html::encode(array_key_first($series)) ?></span><span>max <?= $maxDay ?>/day</span><span><?= Html::encode(array_key_last($series)) ?></span>
+                <span><?= Html::encode(Yii::$app->formatter->asDate(array_key_first($series))) ?></span><span>max <?= $maxDay ?>/day</span><span><?= Html::encode(Yii::$app->formatter->asDate(array_key_last($series))) ?></span>
             </div>
         </div></div>
     <?php endif; ?>
@@ -152,7 +152,7 @@ $bar = static function (int $n, int $max): string {
                 <tbody>
                 <?php foreach ($recent as $c): $url = $setUrl($c->set?->slug); ?>
                     <tr>
-                        <td class="text-nowrap small"><?= Html::encode(date('Y-m-d H:i', $c->created_at)) ?></td>
+                        <td class="text-nowrap small"><?= Html::encode(Yii::$app->formatter->asDatetime((int)$c->created_at)) ?></td>
                         <td><?= $url ? Html::a(Html::encode(trim($c->set->number . ' ' . $c->set->name)), $url, ['target' => '_blank', 'rel' => 'noopener']) : '#' . $c->set_id ?></td>
                         <td><?= Html::encode($c->kind === OfferClick::KIND_LEGO ? 'LEGO.com' : ($c->store?->name ?? '(deleted store)')) ?></td>
                         <td class="text-end text-nowrap"><?= $c->price !== null ? Html::encode(number_format($c->price / 100, 2) . ' ' . $c->currency_code) : '–' ?></td>

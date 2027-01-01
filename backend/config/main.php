@@ -33,6 +33,9 @@ return [
         // Dates in the database are in local time (NOW()), not in UTC.
         'formatter'    => [
             'defaultTimeZone' => 'Europe/Warsaw',
+            // 01.01.2027 02:52 everywhere in the panel.
+            'dateFormat'      => 'dd.MM.yyyy',
+            'datetimeFormat'  => 'dd.MM.yyyy HH:mm',
         ],
         'assetManager' => [
             'appendTimestamp' => true,

@@ -25,7 +25,7 @@ class DateColumn extends DataColumn
             return '<span class="admin-sub">' . Html::encode($this->empty) . '</span>';
         }
 
-        return '<div class="text-nowrap">' . Html::encode(Yii::$app->formatter->asDatetime($value, 'd MMM yyyy, HH:mm')) . '</div>'
+        return '<div class="text-nowrap">' . Html::encode(Yii::$app->formatter->asDatetime($value)) . '</div>'
             . '<div class="admin-sub text-nowrap">' . Html::encode(Yii::$app->formatter->asRelativeTime($value)) . '</div>';
     }
 }
