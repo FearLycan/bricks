@@ -23,14 +23,22 @@ use yii\web\Request;
  * Blocked:
  *   empty-ua    - no user agent at all (403)
  *   blocked-net - params['botGuard.blockCidrs'] (403)
+ *   blocked-bot - BLOCKED_BOTS, the crawlers robots.txt turns away (403)
  *   rate        - more than params['botGuard.rateLimit'] page views per
  *                 5 minutes from one IP that is not a verified search bot (429)
+ *   net-rate    - automated visitors only: more than params['botGuard.networkRateLimit']
+ *                 per 5 minutes from one network (/24, IPv6 /48), same exemption (429).
+ *                 Crawlers spread over hundreds of addresses never reach the IP limit
+ *                 (ExaSearchBot, 1.01.2027: 2 pages/s, 2-4 per address).
  *
  * A client-side check (navigator.webdriver) in the layout still catches
  * headless browsers that slip through.
  */
 final class BotGuard
 {
+    /** Keep in step with the first group in docs/robots.txt.prod. */
+    private const BLOCKED_BOTS = '/SemrushBot|AhrefsBot|SERankingBacklinksBot|PetalBot|Reflectionbot|TokenFoundryBot|Bytespider|MJ12bot|DotBot|BLEXBot|DataForSeoBot|Amazonbot|ImagesiftBot|ElevenlabsCrawler|meta-externalagent|ExaSearchBot/i';
+
     private const PATTERN = '/HeadlessChrome|PhantomJS|Puppeteer|Playwright|Selenium|python-requests|curl\/|wget\/|Go-http-client|okhttp|scrapy|bot\/|bot;|\+https?:\/\/|crawler|spider|slurp|facebookexternalhit|meta-externalagent|AhrefsBot|SemrushBot|Bytespider|GPTBot|ClaudeBot|CCBot|PetalBot/i';
 
     /** Search engines exempt from the rate limit once their IP is verified by DNS. */
@@ -106,36 +114,62 @@ final class BotGuard
             }
         }
 
-        $declared = preg_match(self::PATTERN, $ua) === 1;
-        if (!$request->isAjax && self::overRateLimit($ip, $ua, (int)($params['botGuard.rateLimit'] ?? 60))) {
+        if (preg_match(self::BLOCKED_BOTS, $ua) === 1) {
+            return self::$verdict = ['tags' => false, 'block' => 403, 'reason' => 'blocked-bot'];
+        }
+
+        if (!$request->isAjax && self::overRateLimit($ip, $ip, $ua, (int)($params['botGuard.rateLimit'] ?? 60))) {
             return self::$verdict = ['tags' => false, 'block' => 429, 'reason' => 'rate'];
         }
-        if ($declared) {
-            return self::$verdict = ['tags' => false, 'block' => null, 'reason' => 'declared'];
+
+        $automated = self::automatedReason($request, $ip, $ua);
+        if ($automated === null) {
+            return self::$verdict = ['tags' => true, 'block' => null, 'reason' => 'human'];
+        }
+        if (self::overRateLimit(self::network($ip), $ip, $ua, (int)($params['botGuard.networkRateLimit'] ?? 120))) {
+            return self::$verdict = ['tags' => false, 'block' => 429, 'reason' => 'net-rate'];
+        }
+
+        return self::$verdict = ['tags' => false, 'block' => null, 'reason' => $automated];
+    }
+
+    /** Why this looks like a machine, or null for a person. */
+    private static function automatedReason(Request $request, string $ip, string $ua): ?string
+    {
+        if (preg_match(self::PATTERN, $ua) === 1) {
+            return 'declared';
         }
 
         $h = $request->headers;
         if (str_starts_with($ua, 'Mozilla/') && !$h->has('Accept-Language') && !$h->has('Sec-Fetch-Mode')) {
-            return self::$verdict = ['tags' => false, 'block' => null, 'reason' => 'headers'];
+            return 'headers';
         }
 
         $dir = Yii::getAlias('@console/runtime/botguard');
         if ((new IpRangeSet($dir . '/datacenter'))->contains($ip)
             && !(new IpRangeSet($dir . '/private-relay'))->contains($ip)) {
-            return self::$verdict = ['tags' => false, 'block' => null, 'reason' => 'datacenter'];
+            return 'datacenter';
         }
 
-        return self::$verdict = ['tags' => true, 'block' => null, 'reason' => 'human'];
+        return null;
     }
 
-    /** Page views per IP in the current 5-minute window (file cache). */
-    private static function overRateLimit(string $ip, string $ua, int $limit): bool
+    /** "net.c60f88" for 198.15.136.7: the /24, or the /48 of an IPv6 address. */
+    private static function network(string $ip): string
     {
-        if ($ip === '' || $limit <= 0) {
+        $bin = @inet_pton($ip);
+
+        return $bin === false ? '' : 'net.' . bin2hex(substr($bin, 0, strlen($bin) === 4 ? 3 : 6));
+    }
+
+    /** Page views per IP or network ($who) in the current 5-minute window (file cache). */
+    private static function overRateLimit(string $who, string $ip, string $ua, int $limit): bool
+    {
+        if ($who === '' || $limit <= 0) {
             return false;
         }
         $cache = Yii::$app->cache;
-        $key = 'botguard.rate.' . $ip . '.' . intdiv(time(), self::WINDOW);
+        $key = 'botguard.rate.' . $who . '.' . intdiv(time(), self::WINDOW);
         $count = (int)$cache->get($key) + 1;
         $cache->set($key, $count, self::WINDOW * 2);
         if ($count <= $limit) {
