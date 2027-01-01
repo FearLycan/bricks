@@ -153,7 +153,6 @@ return [
     'New password saved. You can now sign in.'                                                                                                                             => '',
     'Next'                                                                                                                                                                 => '',
     'Next image'                                                                                                                                                           => '',
-    'No alternative offers available'                                                                                                                                      => '',
     'No data'                                                                                                                                                              => '',
     'No dimensions available'                                                                                                                                              => '',
     'No minifigures available'                                                                                                                                             => '',

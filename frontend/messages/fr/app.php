@@ -147,7 +147,6 @@ return [
     'New password saved. You can now sign in.'                                                                                                                             => 'Nouveau mot de passe enregistré. Vous pouvez maintenant vous connecter.',
     'Next'                                                                                                                                                                 => 'Suivant',
     'Next image'                                                                                                                                                           => 'Image suivante',
-    'No alternative offers available'                                                                                                                                      => 'Aucune offre alternative disponible',
     'No data'                                                                                                                                                              => 'Aucune donnée',
     'No dimensions available'                                                                                                                                              => 'Aucune dimension disponible',
     'No minifigures available'                                                                                                                                             => 'Aucune minifigurine disponible',
