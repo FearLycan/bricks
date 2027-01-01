@@ -17,6 +17,8 @@ $params = array_merge(
     require __DIR__ . '/params-local.php'
 );
 
+$cookieParams = require __DIR__ . '/../../common/config/cookie-params.php';
+
 return [
     'id'                  => 'brick-app',
     'name'                => 'BrickAtlas',
@@ -62,16 +64,22 @@ return [
             ],
         ],
         'request'      => [
-            'csrfParam' => '_csrf-brick',
+            'csrfParam'  => '_csrf-brick',
+            'csrfCookie' => $cookieParams,
         ],
         'user'         => [
             'identityClass'   => User::class,
             'enableAutoLogin' => true,
             'loginUrl'        => ['auth/login'],
-            'identityCookie'  => ['name' => '_brick-number', 'httpOnly' => true],
+            'identityCookie'  => ['name' => '_brick-number'] + $cookieParams,
         ],
         'session'      => [
             'name' => 'brick-session',
+            'cookieParams' => [
+                'httponly' => true,
+                'secure'   => $cookieParams['secure'],
+                'samesite' => $cookieParams['sameSite'],
+            ],
         ],
         'response'     => [
             // Server-Timing: PHP time from request start to send. Compared with
@@ -112,7 +120,7 @@ return [
                     // log, each with a full $_SERVER dump (~60 MB in 3 weeks).
                     'except'  => ['yii\web\HttpException:4*'],
                     'logVars' => ['_GET', '_POST'],
-                    'maskVars' => ['_POST.password', '_POST.LoginForm.password', '_POST.SignupForm.password'],
+                    'maskVars' => require __DIR__ . '/../../common/config/log-mask.php',
                 ],
                 [
                     'class'   => \common\components\log\DbLogTarget::class,
@@ -188,6 +196,7 @@ return [
                 'user'                                          => 'user/profile/index',
                 'user/profile'                                  => 'user/profile/index',
                 'user/settings'                                 => 'user/settings/index',
+                'user/settings/password'                        => 'user/settings/password',
                 'user/set-language/<lang:[a-z]{2}>'             => 'user/settings/set-language',
                 '<alias:products>'                              => 'product/product/index',
                 // <sub> first: URL creation picks the first rule that fits, and with

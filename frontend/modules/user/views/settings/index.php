@@ -3,6 +3,7 @@
 use common\models\User;
 use common\models\UserSettings;
 use frontend\components\T;
+use frontend\modules\user\models\ChangePasswordForm;
 use frontend\modules\user\models\SettingsForm;
 use yii\helpers\Html;
 use yii\helpers\Url;
@@ -13,6 +14,7 @@ use yii\widgets\ActiveForm;
  * @var View         $this
  * @var User         $user
  * @var SettingsForm $model
+ * @var ChangePasswordForm $passwordForm
  */
 
 $languageNames = [
@@ -117,6 +119,37 @@ $this->params['breadcrumbs'][] = T::tr('Settings');
                 <?= Html::a(T::tr('Cancel'), ['/user/profile'], ['class' => 'btn btn-outline-secondary']) ?>
             </div>
 
+            <?php ActiveForm::end(); ?>
+
+            <?php $form = ActiveForm::begin([
+                'id'                     => 'change-password-form',
+                'action'                 => ['/user/settings/password'],
+                'enableClientValidation' => false,
+                'fieldConfig'            => [
+                    'options'      => ['class' => 'mb-3'],
+                    'labelOptions' => ['class' => 'form-label'],
+                    'errorOptions' => ['class' => 'invalid-feedback d-block'],
+                ],
+            ]); ?>
+            <section class="user-page-card mt-4">
+                <h3 class="user-page-card-title">
+                    <?= Html::encode(T::tr('Change password')) ?>
+                </h3>
+                <div class="user-page-card-divider"></div>
+
+                <?= $form->field($passwordForm, 'current_password')->passwordInput(['autocomplete' => 'current-password']) ?>
+                <?= $form->field($passwordForm, 'password')
+                    ->passwordInput(['autocomplete' => 'new-password'])
+                    ->hint(Html::encode(T::tr('{n}+ characters', ['n' => (int)Yii::$app->params['user.passwordMinLength']]) . ' · ' . T::tr('Uppercase letter') . ' · ' . T::tr('Lowercase letter') . ' · ' . T::tr('Number') . ' · ' . T::tr('Special character')), ['class' => 'form-text']) ?>
+                <?= $form->field($passwordForm, 'password_repeat')->passwordInput(['autocomplete' => 'new-password']) ?>
+
+                <p class="user-page-setting-hint mb-3">
+                    <?= Html::encode(T::tr('After the change you stay signed in here. Other devices will have to sign in again.')) ?>
+                </p>
+                <button type="submit" class="btn btn-primary">
+                    <?= Html::encode(T::tr('Change password')) ?>
+                </button>
+            </section>
             <?php ActiveForm::end(); ?>
         </div>
 

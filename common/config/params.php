@@ -8,7 +8,7 @@ return [
     'alerts.mailErrors'             => true,
     // Contact form notifications; empty = alerts.email. Messages are stored either way.
     'contact.notifyEmail'           => '',
-    'senderName'                    => 'BricksAtlas',
+    'senderName'                    => 'BrickAtlas',
     'user.passwordResetTokenExpire' => 3600,
     'user.verificationTokenExpire'  => 86400,
     'user.passwordMinLength'        => 12,

@@ -3,7 +3,8 @@
 namespace frontend\models;
 
 use common\models\User;
-use Yii;
+use frontend\components\AuthMailer;
+use frontend\components\T;
 use yii\base\Model;
 
 class PasswordResetRequestForm extends Model
@@ -19,6 +20,17 @@ class PasswordResetRequestForm extends Model
         ];
     }
 
+    public function attributeLabels(): array
+    {
+        return ['email' => T::tr('Email')];
+    }
+
+    /**
+     * Always a fresh token: the old one may be expired or about to expire.
+     * An unknown address is not an error, the page must not tell who has an account.
+     *
+     * @return bool false only when the mail could not be sent
+     */
     public function sendEmail(): bool
     {
         $user = User::findOne(['status' => User::STATUS_ACTIVE, 'email' => $this->email]);
@@ -26,21 +38,8 @@ class PasswordResetRequestForm extends Model
             return true;
         }
 
-        if (!User::isPasswordResetTokenValid($user->password_reset_token)) {
-            $user->generatePasswordResetToken();
-            if (!$user->save()) {
-                return false;
-            }
-        }
+        $user->generatePasswordResetToken();
 
-        return Yii::$app->mailer
-            ->compose(
-                ['html' => 'passwordResetToken-html', 'text' => 'passwordResetToken-text'],
-                ['user' => $user]
-            )
-            ->setFrom([Yii::$app->params['senderEmail'] => Yii::$app->params['senderName']])
-            ->setTo($this->email)
-            ->setSubject('Password reset for ' . Yii::$app->name)
-            ->send();
+        return $user->save() && AuthMailer::sendPasswordReset($user);
     }
 }

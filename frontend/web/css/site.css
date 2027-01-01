@@ -2205,6 +2205,7 @@ a, button {
 
 /* Flash alert entrance animation (rendered by common\widgets\Alert) */
 .bx-flash-alert {
+    margin-top: 1rem;
     animation: bx-flash-alert-in 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
     transform-origin: top center;
 }

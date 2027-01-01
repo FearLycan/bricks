@@ -7,9 +7,13 @@ use common\components\Controller;
 use common\models\User;
 use frontend\components\SeoHelper;
 use frontend\components\T;
+use common\helpers\RateLimiter;
+use frontend\modules\user\models\ChangePasswordForm;
 use frontend\modules\user\models\SettingsForm;
 use Yii;
+use yii\filters\VerbFilter;
 use yii\helpers\Url;
+use yii\web\TooManyRequestsHttpException;
 
 class SettingsController extends Controller
 {
@@ -21,10 +25,14 @@ class SettingsController extends Controller
                 'rules' => [
                     [
                         'allow'   => true,
-                        'actions' => ['index'],
+                        'actions' => ['index', 'password'],
                         'roles'   => ['@'],
                     ],
                 ],
+            ],
+            'verbs'  => [
+                'class'   => VerbFilter::class,
+                'actions' => ['password' => ['post']],
             ],
         ];
     }
@@ -49,8 +57,40 @@ class SettingsController extends Controller
         }
 
         return $this->render('index', [
-            'model' => $form,
-            'user'  => $user,
+            'model'        => $form,
+            'passwordForm' => new ChangePasswordForm($user),
+            'user'         => $user,
+        ]);
+    }
+
+    public function actionPassword()
+    {
+        /** @var User $user */
+        $user = Yii::$app->user->identity;
+
+        $limitKey = 'password:user:' . $user->id;
+        if (!RateLimiter::hit($limitKey, 5, 900)) {
+            throw new TooManyRequestsHttpException(T::tr('Too many attempts. Please try again later.'));
+        }
+
+        $form = new ChangePasswordForm($user);
+        $remembered = Yii::$app->request->cookies->has(Yii::$app->user->identityCookie['name']);
+
+        if ($form->load(Yii::$app->request->post()) && $form->save()) {
+            RateLimiter::reset($limitKey);
+            // The auth key changed: sign this browser in again, the others stay out.
+            Yii::$app->user->login($user, $remembered ? 3600 * 24 * 30 : 0);
+            Yii::$app->session->setFlash('success', T::tr('Password changed. You have been signed out on your other devices.'));
+
+            return $this->redirect(['index']);
+        }
+
+        $form->current_password = $form->password = $form->password_repeat = '';
+
+        return $this->render('index', [
+            'model'        => new SettingsForm($user),
+            'passwordForm' => $form,
+            'user'         => $user,
         ]);
     }
 }

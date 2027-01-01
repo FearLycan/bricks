@@ -2,6 +2,7 @@
 
 namespace frontend\controllers;
 
+use common\components\LoginGuard;
 use common\helpers\RateLimiter;
 use common\models\LoginForm;
 use common\models\User;
@@ -16,15 +17,13 @@ use Yii;
 use yii\base\InvalidArgumentException;
 use yii\filters\AccessControl;
 use yii\filters\VerbFilter;
-use yii\web\BadRequestHttpException;
 use yii\web\Controller;
 use yii\web\Response;
 use yii\web\TooManyRequestsHttpException;
 
 class AuthController extends Controller
 {
-    /** Rate-limit windows (max attempts, seconds). */
-    private const LOGIN_LIMIT          = [5, 900];
+    /** Rate-limit windows (max attempts, seconds). Login limits: LoginGuard. */
     private const SIGNUP_LIMIT         = [10, 3600];
     private const PASSWORD_RESET_LIMIT = [5, 900];
     private const RESEND_VERIFY_LIMIT  = [5, 900];
@@ -66,14 +65,15 @@ class AuthController extends Controller
 
         $model = new LoginForm();
 
-        if (Yii::$app->request->isPost) {
-            $this->throttle('login:' . Yii::$app->request->userIP, self::LOGIN_LIMIT);
-        }
-
-        if ($model->load(Yii::$app->request->post()) && $model->login()) {
-            RateLimiter::reset('login:' . Yii::$app->request->userIP);
-            return $this->applyPreferredLanguageRedirect()
-                ?? $this->goBack();
+        if ($model->load(Yii::$app->request->post())) {
+            $result = LoginGuard::login($model, (string)Yii::$app->request->userIP);
+            if ($result === null) {
+                throw new TooManyRequestsHttpException(T::tr('Too many attempts. Please try again later.'));
+            }
+            if ($result) {
+                return $this->applyPreferredLanguageRedirect()
+                    ?? $this->goBack();
+            }
         }
 
         $model->password = '';
@@ -122,6 +122,12 @@ class AuthController extends Controller
         }
 
         if ($model->load(Yii::$app->request->post()) && $model->validate() && $model->signup()) {
+            if (!$model->mailSent) {
+                Yii::$app->session->setFlash('warning', T::tr('Your account is ready, but we could not send the verification email. Enter your email below and we will try again.'));
+
+                return $this->redirect(['auth/resend-verification-email']);
+            }
+
             $hours = (int)(Yii::$app->params['user.verificationTokenExpire'] / 3600);
             Yii::$app->session->setFlash('success', T::tr(
                 'Thanks for signing up. Check your inbox for a verification email. The link is valid for {hours} hours.',
@@ -149,7 +155,9 @@ class AuthController extends Controller
 
         if ($model->load(Yii::$app->request->post()) && $model->validate()) {
             $this->throttle('pwreset:email:' . strtolower($model->email), self::PER_EMAIL_LIMIT);
-            $model->sendEmail();
+            if (!$model->sendEmail()) {
+                return $this->mailFailed('pwreset:email:' . strtolower($model->email));
+            }
             Yii::$app->session->setFlash('success', T::tr('If an account with this email exists, you will receive a reset link shortly.'));
 
             return $this->goHome();
@@ -167,9 +175,11 @@ class AuthController extends Controller
         }
 
         try {
-            $model = new ResetPasswordForm($token);
-        } catch (InvalidArgumentException $e) {
-            throw new BadRequestHttpException($e->getMessage());
+            $model = new ResetPasswordForm((string)$token);
+        } catch (InvalidArgumentException) {
+            Yii::$app->session->setFlash('warning', T::tr('This password reset link has expired or was already used. Request a new one below.'));
+
+            return $this->redirect(['auth/request-password-reset']);
         }
 
         if ($model->load(Yii::$app->request->post()) && $model->validate() && $model->resetPassword()) {
@@ -190,9 +200,12 @@ class AuthController extends Controller
         }
 
         try {
-            $model = new VerifyEmailForm($token);
-        } catch (InvalidArgumentException $e) {
-            throw new BadRequestHttpException($e->getMessage());
+            $model = new VerifyEmailForm((string)$token);
+        } catch (InvalidArgumentException) {
+            // Also a second click or a mail scanner that opened the link first.
+            Yii::$app->session->setFlash('warning', T::tr('This confirmation link has expired or was already used. If your email is confirmed, just sign in. Otherwise request a new link below.'));
+
+            return $this->redirect(['auth/login']);
         }
 
         if (($user = $model->verifyEmail()) && Yii::$app->user->login($user)) {
@@ -218,7 +231,9 @@ class AuthController extends Controller
 
         if ($model->load(Yii::$app->request->post()) && $model->validate()) {
             $this->throttle('resend:email:' . strtolower($model->email), self::PER_EMAIL_LIMIT);
-            $model->sendEmail();
+            if (!$model->sendEmail()) {
+                return $this->mailFailed('resend:email:' . strtolower($model->email));
+            }
             Yii::$app->session->setFlash('success', T::tr('If an account with this email is awaiting verification, you will receive a new link shortly.'));
 
             return $this->goHome();
@@ -239,6 +254,17 @@ class AuthController extends Controller
             return $this->goHome();
         }
         return null;
+    }
+
+    /**
+     * The mail server failed: say so and let the user try again right away.
+     */
+    private function mailFailed(string $limitKey): Response
+    {
+        RateLimiter::reset($limitKey);
+        Yii::$app->session->setFlash('warning', T::tr('We could not send the email right now. Please try again in a few minutes.'));
+
+        return $this->refresh();
     }
 
     /**
