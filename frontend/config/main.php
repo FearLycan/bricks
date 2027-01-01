@@ -167,7 +167,6 @@ return [
                 '#^autocomplete/#'                       => '#^/?autocomplete/#',
                 '#^wishlist/(toggle|remove)$#'           => '#^/?wishlist/(toggle|remove)$#',
                 '#^owned-set/(toggle|remove)$#'          => '#^/?owned-set/(toggle|remove)$#',
-                '#^management/queue-offer-import$#'      => '#^/?management/queue-offer-import$#',
                 '#^click$#'                              => '#^/?click$#',
                 '#^brickset-push/#'                      => '#^/?api/brickset/#',
                 '#^feed/pinterest$#'                     => '#^/?pinterest/#',

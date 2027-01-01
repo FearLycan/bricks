@@ -78,9 +78,8 @@ listy do selectów `getAvailableYearsList/ThemesList/SubthemesList`.
 ## Konsola / crony
 
 `brickset/sync-sets`, `brickset/sync-recently-updated-sets`, `brickset/sync-instructions`, `brickset/sync-themes`,
-`rebrickable/sync-minifigs`, `ali-express-review/sync|fetch`, `set-offer-discovery/queue-matches`,
-`set-offer-import/process-pending`, `sitemap/generate`, `bot-guard/update-ranges` (co tydzień; listy IP centrów danych dla `BotGuard`), `fingerprint/report`, `set/rebuild-slugs`, `tag/recount-sets`, `theme/recount-sets`.
-Integracja AliExpress: `common/components/aliexpress/*` (klient API, resolver linków, matcher, importer).
+`rebrickable/sync-minifigs`, `sitemap/generate`, `bot-guard/update-ranges` (co tydzień; listy IP centrów danych dla `BotGuard`), `fingerprint/report`, `set/rebuild-slugs`, `tag/recount-sets`, `theme/recount-sets`.
+AliExpress: usunięty 1.2027 (decyzja Damiana, nie przywracać). Ogólny mechanizm sklepów i ofert (`Store`, `SetOffer`, `SetOfferReview`) zostaje dla przyszłych programów partnerskich.
 
 ## Diagnostyka bazy (dla Claude)
 

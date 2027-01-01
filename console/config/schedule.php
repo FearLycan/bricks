@@ -10,9 +10,7 @@
  * Each task logs to console/runtime/logs/schedule-<name>.log and is skipped while its
  * previous run is still going. Preview: php yii schedule/list
  *
- * Timings copied from the crontab of 27.11.2026. Not scheduled on purpose (were commented
- * out there): set-offer-import/process-pending, set-offer-discovery/queue-matches,
- * ali-express-review/sync (AliExpress offers stay off the site).
+ * Timings copied from the crontab of 27.11.2026.
  */
 return [
     // Brickset: sets changed recently (prices, dates, images), every 4 hours.

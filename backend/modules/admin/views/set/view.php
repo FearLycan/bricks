@@ -1,10 +1,7 @@
 <?php
 
 use yii\helpers\Html;
-use yii\helpers\Url;
 use yii\widgets\DetailView;
-use common\enums\SetOfferImportStatusEnum;
-use common\models\SetOfferImport;
 
 /**
  * @var yii\web\View      $this
@@ -142,7 +139,6 @@ $this->params['breadcrumbs'][] = $this->title;
                         <h2 class="h5 mb-0">Offers</h2>
                         <div class="ms-auto">
                             <div class="d-flex gap-2">
-                                <?= Html::a('Import AliExpress', ['/admin/set-offer/import-aliexpress', 'setId' => $model->id], ['class' => 'btn btn-sm btn-outline-primary']) ?>
                                 <?= Html::a('Add Offer', ['/admin/set-offer/create', 'setId' => $model->id], ['class' => 'btn btn-sm btn-success']) ?>
                             </div>
                         </div>
@@ -196,67 +192,6 @@ $this->params['breadcrumbs'][] = $this->title;
                         </div>
                     <?php else: ?>
                         <p class="text-body-secondary">No offers added yet.</p>
-                    <?php endif; ?>
-                </div>
-            </div>
-        </div>
-
-        <div class="col-12">
-            <div class="card shadow-sm border-0">
-                <div class="card-body">
-                    <h2 class="h5 mb-3">AliExpress import queue</h2>
-                    <?php if ($model->setOfferImports !== []): ?>
-                        <div class="table-responsive">
-                            <table class="table align-middle mb-0">
-                                <thead>
-                                <tr>
-                                    <th>URL</th>
-                                    <th>Status</th>
-                                    <th>Attempts</th>
-                                    <th>Error</th>
-                                    <th>Updated</th>
-                                    <th class="text-end">Actions</th>
-                                </tr>
-                                </thead>
-                                <tbody>
-                                <?php foreach ($model->setOfferImports as $import): ?>
-                                    <tr>
-                                        <td class="text-break"><?= Html::encode($import->input_url) ?></td>
-                                        <td>
-                                            <?php
-                                            $statusClass = match ($import->status) {
-                                                SetOfferImportStatusEnum::DONE->value => 'text-bg-success',
-                                                SetOfferImportStatusEnum::FAILED->value => 'text-bg-danger',
-                                                SetOfferImportStatusEnum::AWAITING_REVIEW->value => 'text-bg-warning text-dark',
-                                                SetOfferImportStatusEnum::PROCESSING->value => 'text-bg-primary',
-                                                default => 'text-bg-secondary',
-                                            };
-                                            ?>
-                                            <span class="badge rounded-pill <?= $statusClass ?>">
-                                                <?= Html::encode($import->getStatusLabel()) ?>
-                                            </span>
-                                        </td>
-                                        <td><?= Html::encode((string)$import->attempts) ?></td>
-                                        <td><?= Html::encode($import->error_message ?: '-') ?></td>
-                                        <td><?= Html::encode(Yii::$app->formatter->asDatetime($import->updated_at ?? $import->created_at)) ?></td>
-                                        <td class="text-end">
-                                            <?php if ($import->status === SetOfferImportStatusEnum::AWAITING_REVIEW->value): ?>
-                                                <?= Html::a('Accept', ['/admin/set-offer-import/accept', 'id' => $import->id, 'returnUrl' => Url::to(['/admin/set/view', 'id' => $model->id, '#' => 'offers'])], [
-                                                    'class' => 'btn btn-sm btn-outline-success',
-                                                    'data-method' => 'post',
-                                                    'data-confirm' => 'Accept this link and move it to processing queue?',
-                                                ]) ?>
-                                            <?php else: ?>
-                                                <span class="text-body-secondary">-</span>
-                                            <?php endif; ?>
-                                        </td>
-                                    </tr>
-                                <?php endforeach; ?>
-                                </tbody>
-                            </table>
-                        </div>
-                    <?php else: ?>
-                        <p class="text-body-secondary mb-0">No queued imports yet.</p>
                     <?php endif; ?>
                 </div>
             </div>
