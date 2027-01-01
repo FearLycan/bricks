@@ -219,34 +219,66 @@ body {
 .form-group.has-error .help-block {
     color: #dc3545;
 }
-/* Users list */
-.user-list th {
+/* Lists: one look for every table in the panel */
+.backend-content .table thead th {
+    color: #475569;
     font-size: 0.8rem;
+    font-weight: 600;
     white-space: nowrap;
 }
 
-.user-list th a {
-    color: #475569;
+.backend-content .table {
+    --bs-table-border-color: #e2e8f0;
+}
+
+.admin-table th a {
+    color: inherit;
     text-decoration: none;
 }
 
-.user-list th a::after {
+.admin-table th a::after {
     content: "\2195";
     margin-left: 0.3rem;
     opacity: 0.4;
 }
 
-.user-list th a.asc::after {
+.admin-table th a.asc::after {
     content: "\2191";
     opacity: 1;
 }
 
-.user-list th a.desc::after {
+.admin-table th a.desc::after {
     content: "\2193";
     opacity: 1;
 }
 
-.user-list-avatar {
+.admin-table tbody tr:hover > * {
+    --bs-table-bg-state: #f8fafc;
+}
+
+.admin-table-footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.admin-name {
+    color: #1e293b;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.admin-name:hover {
+    color: #0d6efd;
+}
+
+.admin-sub {
+    color: #64748b;
+    font-size: 0.82rem;
+}
+
+.admin-avatar {
     flex: none;
     display: inline-flex;
     align-items: center;
@@ -259,17 +291,34 @@ body {
     font-weight: 600;
 }
 
-.user-list-name {
-    color: #1e293b;
-    font-weight: 600;
-    text-decoration: none;
-}
-
-.user-list-sub {
+.admin-action {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border: 0;
+    border-radius: 0.4rem;
+    background: none;
     color: #64748b;
-    font-size: 0.82rem;
 }
 
-.user-list-search {
-    max-width: 280px;
+.admin-action:hover {
+    background: #eef2f7;
+    color: #1e293b;
+}
+
+.admin-action-danger:hover {
+    background: #fdecec;
+    color: #b91c1c;
+}
+
+.admin-filter-text {
+    width: 200px;
+}
+
+.admin-filter-select {
+    width: auto;
+    max-width: 220px;
 }

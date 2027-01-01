@@ -51,7 +51,7 @@ $this->registerCss(<<<'CSS'
 .tr-hint{font-size:.8rem;color:var(--admin-muted);margin:0 0 .6rem}
 .tr-empty{font-size:.85rem;color:var(--admin-muted);margin:.3rem 0 0}
 .tr-table{width:100%;font-size:.88rem}
-.tr-table th{font-size:.72rem;color:var(--admin-muted);font-weight:600;text-transform:uppercase;letter-spacing:.03em;padding:.35rem .4rem;border-bottom:1px solid var(--admin-border,#e5e7eb)}
+.tr-table th{font-size:.8rem;color:#475569;font-weight:600;padding:.35rem .4rem;border-bottom:1px solid var(--admin-border,#e5e7eb)}
 .tr-table td{padding:.4rem;border-bottom:1px solid rgba(127,127,127,.1);vertical-align:middle}
 .tr-table tr:last-child td{border-bottom:0}
 .tr-table .num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}

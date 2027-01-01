@@ -96,7 +96,7 @@ $statAccentClasses = [
                                         <td><?= Html::encode($set->number ?: '-') ?></td>
                                         <td>
                                             <?= Html::a(Html::encode($set->name ?: '-'), ['/admin/set/view', 'id' => $set->id], [
-                                                    'class' => 'text-decoration-none fw-semibold',
+                                                    'class' => 'admin-name',
                                             ]) ?>
                                         </td>
                                         <td><?= Html::encode($set->theme->name ?? '-') ?></td>
@@ -143,7 +143,7 @@ $statAccentClasses = [
                                                 <?= Html::a(
                                                     Html::encode(trim(($import->set->number ?: '-') . ' ' . ($import->set->name ?: ''))),
                                                     ['/admin/set/view', 'id' => $import->set_id, '#' => 'offers'],
-                                                    ['class' => 'text-decoration-none fw-semibold']
+                                                    ['class' => 'admin-name']
                                                 ) ?>
                                             <?php else: ?>
                                                 -

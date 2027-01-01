@@ -104,7 +104,7 @@ $bar = static function (int $n, int $max): string {
     <div class="row g-3 mb-3">
         <div class="col-lg-7"><div class="card h-100"><div class="card-body">
             <h2 class="h6">Top sets</h2>
-            <table class="table table-sm align-middle mb-0">
+            <table class="table align-middle mb-0">
                 <thead><tr><th>Set</th><th class="text-end">Offers</th><th class="text-end">LEGO</th><th class="text-end">All</th></tr></thead>
                 <tbody>
                 <?php $max = (int)($sets[0]['n'] ?? 0); foreach ($sets as $s): $url = $setUrl($s['slug']); ?>
@@ -125,7 +125,7 @@ $bar = static function (int $n, int $max): string {
         <div class="col-lg-5">
             <div class="card mb-3"><div class="card-body">
                 <h2 class="h6">Stores</h2>
-                <table class="table table-sm mb-0"><tbody>
+                <table class="table align-middle mb-0"><tbody>
                 <?php $max = (int)($stores[0]['n'] ?? 0); foreach ($stores as $s): ?>
                     <tr><td><?= Html::encode($s['name']) ?><?= $bar((int)$s['n'], $max) ?></td><td class="text-end"><?= (int)$s['n'] ?></td></tr>
                 <?php endforeach; ?>
@@ -147,7 +147,7 @@ $bar = static function (int $n, int $max): string {
     <div class="card"><div class="card-body">
         <h2 class="h6">Latest <?= $bots ? 'bot ' : '' ?>clicks</h2>
         <div class="table-responsive">
-            <table class="table table-sm align-middle mb-0">
+            <table class="table align-middle mb-0">
                 <thead><tr><th>Time</th><th>Set</th><th>Store</th><th class="text-end">Price</th><th>Lang</th><th>Device</th></tr></thead>
                 <tbody>
                 <?php foreach ($recent as $c): $url = $setUrl($c->set?->slug); ?>

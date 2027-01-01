@@ -1,11 +1,12 @@
 <?php
 
+use backend\components\grid\ActionColumn;
+use backend\components\grid\DateColumn;
+use backend\components\grid\FilterBar;
+use backend\components\grid\GridView;
 use backend\modules\admin\models\SetOfferImportSearch;
 use common\enums\SetOfferImportStatusEnum;
 use common\models\SetOfferImport;
-use yii\bootstrap5\LinkPager;
-use yii\grid\ActionColumn;
-use yii\grid\GridView;
 use yii\helpers\Html;
 
 /**
@@ -14,7 +15,7 @@ use yii\helpers\Html;
  * @var yii\data\ActiveDataProvider $dataProvider
  */
 
-$this->title = 'Offer Import Links';
+$this->title = 'Import links';
 $this->params['breadcrumbs'][] = $this->title;
 $currentReturnUrl = (string)\Yii::$app->request->url;
 ?>
@@ -22,14 +23,19 @@ $currentReturnUrl = (string)\Yii::$app->request->url;
     <div class="d-flex align-items-center gap-2 mb-3">
         <h1 class="mb-0"><?= Html::encode($this->title) ?></h1>
     </div>
+    <?= FilterBar::widget([
+        'model'  => $searchModel,
+        'fields' => [
+            'setName'       => 'Set name',
+            'input_url'     => 'Link',
+            'error_message' => 'Error',
+            'status'        => ['Any status', SetOfferImportStatusEnum::options()],
+        ],
+    ]) ?>
+
     <?= GridView::widget([
             'dataProvider' => $dataProvider,
-            'filterModel'  => $searchModel,
             'columns'      => [
-                    [
-                            'attribute' => 'id',
-                            'options'   => ['style' => 'width: 80px;'],
-                    ],
                     [
                             'attribute' => 'setName',
                             'label'     => 'Set',
@@ -42,12 +48,13 @@ $currentReturnUrl = (string)\Yii::$app->request->url;
                                 $setLabel = trim(($model->set->number ?: '-') . ' ' . ($model->set->name ?: ''));
 
                                 return Html::a(Html::encode($setLabel), ['/admin/set/view', 'id' => $model->set_id, '#' => 'offers'], [
-                                        'class' => 'text-decoration-none',
+                                        'class' => 'admin-name',
                                 ]);
                             },
                     ],
                     [
                             'attribute' => 'input_url',
+                            'label'     => 'Link',
                             'format'    => 'raw',
                             'value'     => static function (SetOfferImport $model): string {
                                 return Html::a(Html::encode($model->input_url), $model->input_url, [
@@ -59,7 +66,6 @@ $currentReturnUrl = (string)\Yii::$app->request->url;
                     ],
                     [
                             'attribute' => 'status',
-                            'filter'    => SetOfferImportStatusEnum::options(),
                             'format'    => 'raw',
                             'value'     => static function (SetOfferImport $model): string {
                                 $statusClass = match ($model->status) {
@@ -82,60 +88,24 @@ $currentReturnUrl = (string)\Yii::$app->request->url;
                     ],
                     [
                             'attribute' => 'error_message',
+                            'label'     => 'Error',
                             'value'     => static fn(SetOfferImport $model): string => $model->error_message ?: '-',
                     ],
                     [
+                            'class'     => DateColumn::class,
                             'attribute' => 'updated_at',
-                            'value'     => static fn(SetOfferImport $model): string => (string)($model->updated_at ?? $model->created_at),
-                            'options'   => ['style' => 'width: 180px;'],
+                            'label'     => 'Updated',
+                            'value'     => static fn(SetOfferImport $model): ?string => $model->updated_at ?? $model->created_at,
                     ],
                     [
                             'class'    => ActionColumn::class,
                             'template' => '{accept} {update} {delete}',
-                            'options'  => ['style' => 'width: 140px;'],
                             'buttons'  => [
-                                    'accept' => static function (string $url, SetOfferImport $model) use ($currentReturnUrl): string {
-                                        if ($model->status !== SetOfferImportStatusEnum::AWAITING_REVIEW->value) {
-                                            return '';
-                                        }
-
-                                        $form = Html::beginForm(['/admin/set-offer-import/accept', 'id' => $model->id, 'returnUrl' => $currentReturnUrl], 'post', [
-                                            'class' => 'd-inline',
-                                        ]);
-                                        $form .= Html::submitButton('<i class="bi bi-check2"></i>', [
-                                            'class' => 'btn btn-sm btn-outline-success',
-                                            'title' => 'Accept',
-                                            'data-confirm' => 'Accept this link and move it to processing queue?',
-                                        ]);
-                                        $form .= Html::endForm();
-
-                                        return $form;
-                                    },
-                                    'update' => static function (string $url): string {
-                                        return Html::a('<i class="bi bi-pencil"></i>', $url, [
-                                            'class' => 'btn btn-sm btn-outline-primary',
-                                            'title' => 'Update',
-                                        ]);
-                                    },
-                                    'delete' => static function (string $url, SetOfferImport $model): string {
-                                        $form = Html::beginForm(['/admin/set-offer-import/delete', 'id' => $model->id], 'post', [
-                                            'class' => 'd-inline',
-                                        ]);
-                                        $form .= Html::submitButton('<i class="bi bi-trash"></i>', [
-                                            'class' => 'btn btn-sm btn-outline-danger',
-                                            'title' => 'Delete',
-                                            'data-confirm' => 'Are you sure you want to delete this import link?',
-                                        ]);
-                                        $form .= Html::endForm();
-
-                                        return $form;
-                                    },
+                                    'accept' => static fn(string $url, SetOfferImport $model): string => $model->status === SetOfferImportStatusEnum::AWAITING_REVIEW->value
+                                        ? ActionColumn::post('check2', 'Accept', ['accept', 'id' => $model->id, 'returnUrl' => $currentReturnUrl], 'Accept this link and move it to processing queue?')
+                                        : '',
                             ],
                     ],
-            ],
-            'pager'        => [
-                    'class'   => LinkPager::class,
-                    'options' => ['class' => 'pagination justify-content-center mt-4'],
             ],
     ]) ?>
 </div>

@@ -31,7 +31,7 @@ $sqlBadge = ['OK' => 'success', 'REFUSED' => 'warning', 'ERROR' => 'danger'];
     <div class="tab-content">
         <div class="tab-pane fade show active" id="act-runs" role="tabpanel">
             <div class="table-responsive">
-                <table class="table table-sm align-middle">
+                <table class="table align-middle">
                     <thead><tr><th>Started</th><th>Command</th><th>Status</th><th>Took</th><th>By</th><th></th></tr></thead>
                     <tbody>
                     <?php foreach ($runs as $run):
@@ -55,7 +55,7 @@ $sqlBadge = ['OK' => 'success', 'REFUSED' => 'warning', 'ERROR' => 'danger'];
 
         <div class="tab-pane fade" id="act-sql" role="tabpanel">
             <div class="table-responsive">
-                <table class="table table-sm align-top">
+                <table class="table align-top">
                     <thead><tr><th>Time</th><th>Result</th><th>By</th><th>Query</th></tr></thead>
                     <tbody>
                     <?php foreach ($queries as $q): ?>
