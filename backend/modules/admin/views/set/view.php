@@ -150,7 +150,7 @@ $this->params['breadcrumbs'][] = $this->title;
 
                     <?php if ($model->setOffers !== []): ?>
                         <div class="table-responsive mb-4">
-                            <table class="table table-sm align-middle mb-0">
+                            <table class="table align-middle mb-0">
                                 <thead>
                                 <tr>
                                     <th>Store</th>
@@ -207,7 +207,7 @@ $this->params['breadcrumbs'][] = $this->title;
                     <h2 class="h5 mb-3">AliExpress import queue</h2>
                     <?php if ($model->setOfferImports !== []): ?>
                         <div class="table-responsive">
-                            <table class="table table-sm align-middle mb-0">
+                            <table class="table align-middle mb-0">
                                 <thead>
                                 <tr>
                                     <th>URL</th>

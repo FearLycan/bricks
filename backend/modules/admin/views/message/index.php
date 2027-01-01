@@ -1,8 +1,9 @@
 <?php
 
-use yii\grid\GridView;
+use backend\components\grid\ActionColumn;
+use backend\components\grid\DateColumn;
+use backend\components\grid\GridView;
 use yii\helpers\Html;
-use yii\helpers\Url;
 
 /**
  * @var yii\web\View $this
@@ -14,17 +15,25 @@ $this->params['breadcrumbs'][] = $this->title;
 ?>
 <div class="message-index">
     <h1 class="mb-1"><?= Html::encode($this->title) ?></h1>
-    <p class="text-muted small mb-3">Everything sent through the contact form. Unread in bold.</p>
+    <p class="admin-sub mb-3">Everything sent through the contact form.</p>
     <?= GridView::widget([
         'dataProvider' => $dataProvider,
-        'tableOptions' => ['class' => 'table table-sm align-middle'],
-        'layout'       => "{items}\n{pager}",
-        'rowOptions'   => static fn($m) => $m->read_at === null ? ['class' => 'fw-bold'] : [],
         'columns'      => [
-            ['attribute' => 'created_at', 'label' => 'Received', 'value' => static fn($m) => date('Y-m-d H:i', (int)$m->created_at), 'contentOptions' => ['class' => 'text-nowrap']],
-            ['attribute' => 'name', 'value' => static fn($m) => $m->name . ' <' . $m->email . '>'],
-            ['attribute' => 'subject', 'format' => 'raw', 'value' => static fn($m) => Html::a(Html::encode($m->subject), Url::to(['/admin/message/view', 'id' => $m->id]))],
-            ['attribute' => 'lang', 'label' => 'Lang'],
+            [
+                'attribute' => 'name',
+                'label'     => 'From',
+                'format'    => 'raw',
+                'value'     => static fn($m): string => '<div>' . Html::encode($m->name) . '</div><div class="admin-sub">' . Html::encode($m->email) . '</div>',
+            ],
+            [
+                'attribute' => 'subject',
+                'format'    => 'raw',
+                'value'     => static fn($m): string => Html::a(Html::encode($m->subject), ['view', 'id' => $m->id], ['class' => 'admin-name'])
+                    . ($m->read_at === null ? ' <span class="badge text-bg-primary">New</span>' : ''),
+            ],
+            ['class' => DateColumn::class, 'attribute' => 'created_at', 'label' => 'Received'],
+            ['attribute' => 'lang', 'label' => 'Language'],
+            ['class' => ActionColumn::class, 'template' => '{view}'],
         ],
     ]) ?>
 </div>

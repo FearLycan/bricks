@@ -1,9 +1,11 @@
 <?php
 
+use backend\components\grid\ActionColumn;
+use backend\components\grid\DateColumn;
+use backend\components\grid\FilterBar;
+use backend\components\grid\GridView;
 use backend\modules\admin\models\UserSearch;
 use common\models\User;
-use yii\bootstrap5\LinkPager;
-use yii\grid\GridView;
 use yii\helpers\Html;
 
 /**
@@ -15,15 +17,6 @@ use yii\helpers\Html;
 
 $this->title = 'Users';
 $this->params['breadcrumbs'][] = $this->title;
-
-$date = static function (?string $date, string $empty): string {
-    if ($date === null) {
-        return '<span class="user-list-sub">' . Html::encode($empty) . '</span>';
-    }
-
-    return '<div class="text-nowrap">' . Html::encode(Yii::$app->formatter->asDatetime($date, 'd MMM yyyy, HH:mm')) . '</div>'
-        . '<div class="user-list-sub">' . Html::encode(Yii::$app->formatter->asRelativeTime($date)) . '</div>';
-};
 ?>
 <div class="user-index">
     <div class="d-flex align-items-center gap-2 mb-3">
@@ -33,7 +26,7 @@ $date = static function (?string $date, string $empty): string {
         </div>
     </div>
 
-    <p class="user-list-sub mb-3">
+    <p class="admin-sub mb-3">
         <b><?= $summary['total'] ?></b> accounts
         · <b><?= $summary['new30'] ?></b> new in 30 days
         · <b><?= $summary['seen7'] ?></b> seen in 7 days
@@ -41,28 +34,16 @@ $date = static function (?string $date, string $empty): string {
         · <b><?= $summary['inactive'] ?></b> inactive
     </p>
 
-    <?= Html::beginForm(['index'], 'get', ['class' => 'd-flex flex-wrap gap-2 mb-3']) ?>
-        <?= Html::textInput('q', $searchModel->q, [
-            'class'       => 'form-control form-control-sm user-list-search',
-            'type'        => 'search',
-            'placeholder' => 'Name or email',
-            'aria-label'  => 'Name or email',
-        ]) ?>
-        <?= Html::dropDownList('show', $searchModel->show, UserSearch::showOptions(), [
-            'class'      => 'form-select form-select-sm w-auto',
-            'prompt'     => 'All accounts',
-            'aria-label' => 'Show',
-            'onchange'   => 'this.form.submit()',
-        ]) ?>
-        <?= Html::hiddenInput('sort', Yii::$app->request->get('sort'), ['disabled' => !is_string(Yii::$app->request->get('sort'))]) ?>
-        <button type="submit" class="btn btn-sm btn-outline-secondary">Search</button>
-    <?= Html::endForm() ?>
+    <?= FilterBar::widget([
+        'model'  => $searchModel,
+        'fields' => [
+            'q'    => 'Name or email',
+            'show' => ['All accounts', UserSearch::showOptions()],
+        ],
+    ]) ?>
 
     <?= GridView::widget([
         'dataProvider' => $dataProvider,
-        'layout'       => "<div class=\"table-responsive\">{items}</div>\n{pager}",
-        'tableOptions' => ['class' => 'table align-middle user-list'],
-        'emptyText'    => 'No accounts match.',
         'columns'      => [
             [
                 'attribute' => 'username',
@@ -75,32 +56,25 @@ $date = static function (?string $date, string $empty): string {
                     }
 
                     return '<div class="d-flex align-items-center gap-2">'
-                        . '<span class="user-list-avatar" aria-hidden="true">' . Html::encode(mb_strtoupper(mb_substr($model->username, 0, 1))) . '</span>'
-                        . '<div><div>' . Html::a(Html::encode($model->username), ['view', 'id' => $model->id], ['class' => 'user-list-name']) . $badges . '</div>'
-                        . '<div class="user-list-sub">' . Html::encode($model->email) . '</div></div></div>';
+                        . '<span class="admin-avatar" aria-hidden="true">' . Html::encode(mb_strtoupper(mb_substr($model->username, 0, 1))) . '</span>'
+                        . '<div><div>' . Html::a(Html::encode($model->username), ['view', 'id' => $model->id], ['class' => 'admin-name']) . $badges . '</div>'
+                        . '<div class="admin-sub">' . Html::encode($model->email) . '</div></div></div>';
                 },
             ],
             [
+                'class'     => DateColumn::class,
                 'attribute' => 'last_seen',
                 'label'     => 'Last seen',
-                'format'    => 'raw',
-                'value'     => static fn(User $model): string => $date($model->activity?->last_seen_at, 'no visits yet'),
+                'value'     => static fn(User $model): ?string => $model->activity?->last_seen_at,
+                'empty'     => 'no visits yet',
             ],
             [
+                'class'     => DateColumn::class,
                 'attribute' => 'registered',
                 'label'     => 'Registered',
-                'format'    => 'raw',
-                'value'     => static fn(User $model): string => $date($model->created_at, '-'),
+                'value'     => static fn(User $model): string => (string)$model->created_at,
             ],
-            [
-                'format'         => 'raw',
-                'contentOptions' => ['class' => 'text-end'],
-                'value'          => static fn(User $model): string => Html::a('Details', ['view', 'id' => $model->id], ['class' => 'btn btn-sm btn-outline-secondary']),
-            ],
-        ],
-        'pager' => [
-            'class' => LinkPager::class,
-            'options' => ['class' => 'pagination justify-content-center mt-4'],
+            ['class' => ActionColumn::class],
         ],
     ]) ?>
 </div>

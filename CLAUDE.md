@@ -121,6 +121,10 @@ Strona roku `/lego/releases/2027` (`ReleaseCalendar::years()`, widok `release-ye
 
 Od 31.12.2026 Cloudflare odrzuca zapytania z serwera do brickset.com (403). Obejście bez proxy: `php yii brickset/push [--days=2 | --year=2027]` uruchamiane lokalnie (tam gdzie Brickset odpowiada) pobiera zmienione zestawy, pyta serwer `POST /api/brickset/needs`, które potrzebują zdjęć/instrukcji, dociąga je i wysyła `POST /api/brickset/import`; serwer zapisuje paczkę w `console/runtime/brickset-bundles` i w tle odpala `brickset/import-bundles` (ta sama logika co sync, odpowiedzi API z paczki). Token: `brickset.pushToken` (≥32 znaki) w `frontend/config/params-local.php` na serwerze i w `common/config/params-local.php` lokalnie (+ `brickset.*`). Pusty token = API wyłączone (404). `frontend/controllers/BricksetPushController`, `common/components/brickset/BricksetMedia`. Datę premiery ustala `BricksetDates::launchDate` (data z LEGO.com sprzed roku zestawu = przedsprzedaż, nie premiera). Zestaw bez zdjęcia na Brickset jest ukryty (`status = 0`), odświeża go dopiero kolejny sync.
 
+## Listy w panelu admina
+
+Każda lista korzysta z `backend/components/grid/*`: `GridView` (wygląd, stopka, stronicowanie), `FilterBar` (filtry nad tabelą, nie `filterModel`), `DateColumn`, `StatusColumn` (włącznik), `ActionColumn` (ikony, `link()` / `post()` na dodatkowe). Nie używaj wprost `yii\grid\*`. Nazwa w pierwszej kolumnie = link `admin-name`, tekst pomocniczy = `admin-sub`. Menu: `backend/components/AdminNavigation::items()`.
+
 ## Logowanie i konta
 
 - Próby logowania (frontend i backend) tylko przez `common/components/LoginGuard::login()`: 5 nieudanych z jednego IP i 10 na konto, potem 15 min przerwy; udane logowanie nie zeruje licznika IP, reset hasła odblokowuje konto. Inne limity: `common/helpers/RateLimiter` (licznik pod blokadą `FileMutex`).

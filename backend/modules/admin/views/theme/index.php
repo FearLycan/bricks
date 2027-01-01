@@ -1,12 +1,12 @@
 <?php
 
+use backend\components\grid\ActionColumn;
+use backend\components\grid\FilterBar;
+use backend\components\grid\GridView;
+use backend\components\grid\StatusColumn;
 use common\enums\StatusEnum;
 use common\models\Theme;
-use yii\bootstrap5\LinkPager;
-use yii\grid\ActionColumn;
-use yii\grid\GridView;
 use yii\helpers\Html;
-use yii\helpers\Url;
 
 /**
  * @var yii\web\View                             $this
@@ -18,7 +18,6 @@ use yii\helpers\Url;
 
 $this->title = 'Themes';
 $this->params['breadcrumbs'][] = $this->title;
-
 ?>
 <div class="theme-index">
     <div class="d-flex align-items-center gap-2 mb-3">
@@ -28,66 +27,36 @@ $this->params['breadcrumbs'][] = $this->title;
         </div>
     </div>
 
+    <?= FilterBar::widget([
+        'model'  => $searchModel,
+        'fields' => [
+            'name' => 'Name',
+            'group_id' => ['Any group', $groupsList],
+            'parent_id' => ['Any parent', $parentsList],
+            'status' => ['Any status', StatusEnum::options()],
+        ],
+    ]) ?>
+
     <?= GridView::widget([
-            'dataProvider' => $dataProvider,
-            'filterModel'  => $searchModel,
-            'columns'      => [
-                    'name',
-                    [
-                            'attribute' => 'group_id',
-                            'label'     => 'Group',
-                            'filter'    => $groupsList,
-                            'value'     => static fn(Theme $model): string => $model->group->name ?? '-',
-                    ],
-                    [
-                            'attribute' => 'parent_id',
-                            'label'     => 'Parent',
-                            'filter'    => $parentsList,
-                            'value'     => static fn(Theme $model): string => $model->parent->name ?? '-',
-                    ],
-                    [
-                            'attribute' => 'status',
-                            'filter'    => StatusEnum::options(),
-                            'format'    => 'raw',
-                            'value'     => static function (Theme $model): string {
-                                return Html::beginForm(['toggle-status', 'id' => $model->id], 'post', ['class' => 'mb-0 d-flex justify-content-center']) .
-                                        Html::hiddenInput('returnUrl', Url::current()) .
-                                        '<div class="form-check form-switch mb-0">' .
-                                        Html::checkbox('status', $model->isActive(), [
-                                                'class' => 'form-check-input',
-                                                'role'  => 'switch',
-                                                'label' => '',
-                                        ]) .
-                                        '</div>' .
-                                        Html::endForm();
-                            },
-                            'options'   => ['style' => 'width: 120px;'],
-                    ],
-                    [
-                            'class'    => ActionColumn::class,
-                            'template' => '{view} {update} {delete}',
-                            'options'  => ['style' => 'width: 150px;'],
-                            'buttons'  => [
-                                    'view'   => static function (string $url): string {
-                                        return Html::a('<i class="bi bi-eye"></i>', $url, ['class' => 'btn btn-sm btn-outline-secondary', 'title' => 'View']);
-                                    },
-                                    'update' => static function (string $url): string {
-                                        return Html::a('<i class="bi bi-pencil"></i>', $url, ['class' => 'btn btn-sm btn-outline-primary', 'title' => 'Update']);
-                                    },
-                                    'delete' => static function (string $url): string {
-                                        return Html::a('<i class="bi bi-trash"></i>', $url, [
-                                                'class'        => 'btn btn-sm btn-outline-danger',
-                                                'title'        => 'Delete',
-                                                'data-method'  => 'post',
-                                                'data-confirm' => 'Are you sure you want to delete this item?',
-                                        ]);
-                                    },
-                            ],
-                    ],
+        'dataProvider' => $dataProvider,
+        'columns'      => [
+            [
+                'attribute' => 'name',
+                'format'    => 'raw',
+                'value'     => static fn(Theme $model): string => Html::a(Html::encode($model->name ?: '-'), ['view', 'id' => $model->id], ['class' => 'admin-name']),
             ],
-            'pager'        => [
-                    'class'   => LinkPager::class,
-                    'options' => ['class' => 'pagination justify-content-center mt-4'],
+            [
+                'attribute' => 'group_id',
+                'label'     => 'Group',
+                'value'     => static fn(Theme $model): string => $model->group->name ?? '-',
             ],
+            [
+                'attribute' => 'parent_id',
+                'label'     => 'Parent',
+                'value'     => static fn(Theme $model): string => $model->parent->name ?? '-',
+            ],
+            ['class' => StatusColumn::class],
+            ['class' => ActionColumn::class],
+        ],
     ]) ?>
 </div>
