@@ -145,7 +145,6 @@ return [
     'New password saved. You can now sign in.'                                                                                                                             => 'Nowe hasło zostało zapisane. Możesz się teraz zalogować.',
     'Next'                                                                                                                                                                 => 'Dalej',
     'Next image'                                                                                                                                                           => 'Następne zdjęcie',
-    'No alternative offers available'                                                                                                                                      => 'Brak alternatywnych ofert',
     'No data'                                                                                                                                                              => 'Brak danych',
     'No dimensions available'                                                                                                                                              => 'Brak wymiarów',
     'No minifigures available'                                                                                                                                             => 'Brak minifigurek',

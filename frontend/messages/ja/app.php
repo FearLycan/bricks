@@ -147,7 +147,6 @@ return [
     'New password saved. You can now sign in.'                                                                                                                             => '新しいパスワードを保存しました。ログインできます。',
     'Next'                                                                                                                                                                 => '次へ',
     'Next image'                                                                                                                                                           => '次の画像',
-    'No alternative offers available'                                                                                                                                      => '代替オファーはありません',
     'No data'                                                                                                                                                              => 'データなし',
     'No dimensions available'                                                                                                                                              => 'サイズ情報なし',
     'No minifigures available'                                                                                                                                             => 'ミニフィグはありません',

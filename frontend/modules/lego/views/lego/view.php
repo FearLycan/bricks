@@ -305,12 +305,16 @@ $bestOfferId = $bestOffer?->id;
                                 'target' => '_blank',
                                 'rel'    => 'noopener noreferrer',
                         ]) ?>
-                        <?= Html::a(T::tr('Compare all offers'), '#alternative-offers', ['class' => 'btn btn-success js-smooth-scroll', 'data-scroll-target' => '#alternative-offers']) ?>
+                        <?php if ($model->setOffers): ?>
+                            <?= Html::a(T::tr('Compare all offers'), '#alternative-offers', ['class' => 'btn btn-success js-smooth-scroll', 'data-scroll-target' => '#alternative-offers']) ?>
+                        <?php endif; ?>
                     </div>
                 </div>
             </div>
         </div>
 
+        <?php // Hidden while the set has no offers; comes back by itself with the first one (admins add offers in the panel). ?>
+        <?php if ($model->setOffers): ?>
         <div class="col-12 alternative-offers" id="alternative-offers">
             <div class="lego-details-card">
                 <h2 class="h5 mb-3"><?= Html::encode(T::tr('Compare prices for {name}', ['name' => $model->name])) ?></h2>
@@ -331,7 +335,6 @@ $bestOfferId = $bestOffer?->id;
                 <p class="small text-body-secondary mb-3">
                     <?= T::tr('These offers can be lower than the official LEGO price. Marketplace listings may vary by seller, shipping cost, taxes, and stock availability.') ?>
                 </p>
-                <?php if ($model->setOffers): ?>
                     <div class="row row-cols-1 row-cols-lg-2 g-3">
                         <?php foreach ($model->setOffers as $offer): ?>
                             <?php $offerReviewsModalUrl = Url::to(['/lego/lego/offer-reviews-modal', 'setOfferId' => (int)$offer->id]); ?>
@@ -427,11 +430,9 @@ $bestOfferId = $bestOffer?->id;
                             </div>
                         <?php endforeach; ?>
                     </div>
-                <?php else: ?>
-                    <p class="text-body-secondary mb-0"><?= T::tr('No alternative offers available') ?></p>
-                <?php endif; ?>
             </div>
         </div>
+        <?php endif; ?>
 
         <?php if (!empty($giftGuide)): ?>
             <div class="col-12">
