@@ -1578,4 +1578,5 @@ return [
     'In action' => '使用イメージ',
     'Box' => 'パッケージ',
     'Dimensions' => 'サイズ',
+    'Menu' => 'メニュー',
 ];

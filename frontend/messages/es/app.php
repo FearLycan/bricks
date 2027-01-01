@@ -1578,4 +1578,5 @@ return [
     'In action' => 'En acción',
     'Box' => 'Caja',
     'Dimensions' => 'Medidas',
+    'Menu' => 'Menú',
 ];

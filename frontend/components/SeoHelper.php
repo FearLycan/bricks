@@ -12,6 +12,15 @@ use yii\web\View;
 final class SeoHelper
 {
     public const SUPPORTED_LANGUAGES = ['en', 'pl', 'de', 'fr', 'es', 'it', 'ja'];
+    public const LANGUAGE_NAMES = [
+        'en' => 'English',
+        'pl' => 'Polski',
+        'de' => 'Deutsch',
+        'fr' => 'Français',
+        'es' => 'Español',
+        'it' => 'Italiano',
+        'ja' => '日本語',
+    ];
     public const DEFAULT_HREFLANG_LANGUAGE = 'en';
 
     public static function resolvePageNumber(): int

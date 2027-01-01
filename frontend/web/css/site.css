@@ -1000,6 +1000,128 @@ a, button {
     color: #1a1a2e;
 }
 
+/* ===== Phone menu: side panel (views/layouts/_mobile-menu.php) ===== */
+
+.bricks-menu.offcanvas {
+    --bs-offcanvas-width: min(340px, 88vw);
+    border-left: 0;
+    color: #1a1a2e;
+}
+
+.bricks-menu-top {
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.6rem 0.5rem 0.6rem 1rem;
+    border-bottom: 3px solid #FFD700;
+    background: #1a1a2e;
+    color: #fff;
+    font-weight: 700;
+}
+
+.bricks-menu-close {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border: 0;
+    border-radius: 0.5rem;
+    background: none;
+    color: inherit;
+    font-size: 1.25rem;
+}
+
+.bricks-menu-body {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+
+.bricks-menu-row {
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    width: 100%;
+    min-height: 50px;
+    padding: 0 1rem;
+    border: 0;
+    border-bottom: 1px solid #eef0f3;
+    background: none;
+    color: #1a1a2e;
+    font-weight: 600;
+    text-align: left;
+    text-decoration: none;
+}
+
+.bricks-menu-row:active,
+.bricks-menu-row[aria-expanded="true"] { background: #FFF6CC; }
+.bricks-menu-row--season { color: #d01012; font-weight: 800; }
+.bricks-menu-row .ph-caret-down { margin-left: auto; transition: transform 0.2s ease; }
+.bricks-menu-row[aria-expanded="true"] .ph-caret-down { transform: rotate(180deg); }
+
+.bricks-menu-links {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0 0.5rem;
+    padding: 0.4rem 1rem 0.8rem;
+}
+
+#bricksMenuCategories { flex: none; border-bottom: 1px solid #eef0f3; background: #fafbfc; }
+
+.bricks-menu-links a {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 44px;
+    color: #1a1a2e;
+    font-size: 0.95rem;
+    line-height: 1.25;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+}
+
+.bricks-menu-foot { margin-top: auto; padding: 1rem; }
+
+.bricks-menu-heading {
+    margin: 0 0 0.5rem;
+    color: #64748b;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.bricks-menu-languages { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.5rem; }
+
+.bricks-menu-languages a {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+    min-height: 56px;
+    border: 1px solid #e2e6eb;
+    border-radius: 0.6rem;
+    color: #1a1a2e;
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.bricks-menu-languages a.is-active { border-color: #FFD700; background: #FFF6CC; }
+.bricks-menu-languages .bricks-flag { width: 26px; height: 17px; }
+
+.bricks-menu-account { margin-top: 1.25rem; }
+.bricks-menu-account .bricks-menu-links { padding: 0; }
+.bricks-menu-heading--name { text-transform: none; letter-spacing: 0; color: #1a1a2e; font-size: 0.95rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bricks-menu-auth { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; }
+.bricks-menu-auth .btn { display: grid; place-items: center; min-height: 46px; padding-inline: 0.4rem; font-weight: 600; }
+
 /* ===== BrickAtlas Footer ===== */
 
 .bricks-footer {

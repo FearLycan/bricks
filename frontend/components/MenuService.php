@@ -3,18 +3,39 @@
 namespace frontend\components;
 
 use common\components\SeasonalEventResolver;
+use frontend\modules\homepage\services\HomepageContentService;
+use yii\helpers\Html;
 use yii\helpers\Url;
 
 /**
- * Builds the data structures rendered by the site navbar. Currently the only
- * consumer is the "Categories" dropdown in views/layouts/main.php, which
- * mixes evergreen catalog filters with an optional seasonal bonus item.
+ * Builds the links of the main menu: the navbar in views/layouts/main.php
+ * (desktop) and the side panel in views/layouts/_mobile-menu.php (phones).
+ * Categories mix evergreen catalog filters with an optional seasonal item.
  *
  * Not cached: URLs depend on the active language and the cost of building a
  * handful of entries plus one seasonal-window switch is negligible.
  */
 final class MenuService
 {
+    /**
+     * Links outside the "Categories" list. Labels are HTML.
+     *
+     * @return array<int, array{label:string, url:string, highlighted:bool}>
+     */
+    public function getMainItems(): array
+    {
+        // Until there are real deals, point the slot at a page with content.
+        $hasDeals = (new HomepageContentService())->getOnSale(1) !== [];
+
+        return [
+            ['label' => T::tr('LEGO{sup} Sets', ['sup' => '<sup>®</sup>']), 'url' => Url::to(['/lego']), 'highlighted' => false],
+            ['label' => Html::encode(T::tr('Gifts')), 'url' => Url::to(GiftGuide::entryRoute()), 'highlighted' => GiftGuide::isGiftSeason()],
+            $hasDeals
+                ? ['label' => Html::encode(T::tr('On Sale')), 'url' => Url::to(['/lego/on-sale']), 'highlighted' => false]
+                : ['label' => Html::encode(T::tr('Retiring Soon')), 'url' => Url::to(['/lego/retiring-soon']), 'highlighted' => false],
+        ];
+    }
+
     /**
      * @return array<int, array{label:string,url:string,icon:string,modifier:?string,dividerAfter?:bool}>
      */

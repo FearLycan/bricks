@@ -347,6 +347,23 @@
         });
     });
 
+    // Phone menu (views/layouts/_mobile-menu.php).
+    const mobileMenu = document.getElementById('bricksMobileMenu');
+    if (mobileMenu && typeof bootstrap !== 'undefined') {
+        const panel = bootstrap.Offcanvas.getOrCreateInstance(mobileMenu);
+        // Close the panel first: a modal opened over it would fight for focus.
+        mobileMenu.querySelectorAll('[data-menu-modal]').forEach((button) => {
+            button.addEventListener('click', () => {
+                mobileMenu.addEventListener('hidden.bs.offcanvas', () => {
+                    bootstrap.Modal.getOrCreateInstance(document.querySelector(button.dataset.menuModal)).show();
+                }, {once: true});
+                panel.hide();
+            });
+        });
+        // Rotated to a width where the desktop menu takes over.
+        window.matchMedia('(min-width: 768px)').addEventListener('change', () => panel.hide());
+    }
+
     initVenoBox();
 })(jQuery);
 
