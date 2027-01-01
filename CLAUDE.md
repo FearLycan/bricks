@@ -147,6 +147,7 @@ Kanały RSS pod tablice: `/pinterest/all.rss`, `/pinterest/<slug-tematu>.rss` (t
 
 ## Frontend
 
+- Menu: linki w `MenuService` (`getMainItems`, `getCategoryItems`), komputer = navbar w `main.php`, telefon (<768 px) = panel boczny `_mobile-menu.php`. Nowy link dopisuj w `MenuService`, będzie w obu.
 - Layout: `frontend/views/layouts/main.php` (+ `_categories-dropdown`, `_language-switcher`, `_user-dropdown-menu`).
 - Partiale wielokrotnego użytku: `views/_partials/_page-hero.php`, `modules/lego/views/lego/_list.php`, `_item.php`,
   `_banner-retiring.php`, `_banner-upcoming.php`, `modules/homepage/views/home/_section-slider.php`, `_set-card.php`.

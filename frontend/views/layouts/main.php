@@ -5,7 +5,6 @@ use common\schema\factory\OrganizationSchemaFactory;
 use common\schema\JsonLdRenderer;
 use common\widgets\Alert;
 use frontend\assets\AppAsset;
-use frontend\modules\homepage\services\HomepageContentService;
 use frontend\components\BotGuard;
 use frontend\components\SeoHelper;
 use frontend\components\T;
@@ -206,35 +205,18 @@ if ($socialImage !== '') {
                     <div class="bricks-search-dropdown" id="bricksSearchDropdown" role="listbox" aria-live="polite"></div>
                 </div>
                 <button class="navbar-toggler border-0 shadow-none" type="button"
-                        data-bs-toggle="collapse" data-bs-target="#bricksNavCollapse"
-                        aria-controls="bricksNavCollapse" aria-expanded="false" aria-label="<?= Html::encode(T::tr('Toggle navigation')) ?>">
+                        data-bs-toggle="offcanvas" data-bs-target="#bricksMobileMenu"
+                        aria-controls="bricksMobileMenu" aria-label="<?= Html::encode(T::tr('Toggle navigation')) ?>">
                     <span class="navbar-toggler-icon"></span>
                 </button>
+                <?php // From 768 px up; phones use _mobile-menu. ?>
                 <div class="collapse navbar-collapse" id="bricksNavCollapse">
                     <ul class="navbar-nav ms-3 me-auto mb-2 mb-md-0">
-                        <li class="nav-item">
-                            <a class="bricks-nav-link nav-link" href="<?= Url::to(['/lego']) ?>">
-                                <?= T::tr('LEGO{sup} Sets', ['sup' => '<sup>®</sup>']) ?>
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="bricks-nav-link nav-link<?= \frontend\components\GiftGuide::isGiftSeason() ? ' bricks-nav-link--season' : '' ?>"
-                               href="<?= Url::to(\frontend\components\GiftGuide::entryRoute()) ?>">
-                                <?= Html::encode(T::tr('Gifts')) ?>
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <?php // Until there are real deals, point the slot at a page with content. ?>
-                            <?php if ((new HomepageContentService())->getOnSale(1) !== []): ?>
-                                <a class="bricks-nav-link nav-link" href="<?= Url::to(['/lego/on-sale']) ?>">
-                                    <?= Html::encode(T::tr('On Sale')) ?>
-                                </a>
-                            <?php else: ?>
-                                <a class="bricks-nav-link nav-link" href="<?= Url::to(['/lego/retiring-soon']) ?>">
-                                    <?= Html::encode(T::tr('Retiring Soon')) ?>
-                                </a>
-                            <?php endif; ?>
-                        </li>
+                        <?php foreach ((new \frontend\components\MenuService())->getMainItems() as $item): ?>
+                            <li class="nav-item">
+                                <a class="bricks-nav-link nav-link<?= $item['highlighted'] ? ' bricks-nav-link--season' : '' ?>" href="<?= Html::encode($item['url']) ?>"><?= $item['label'] ?></a>
+                            </li>
+                        <?php endforeach; ?>
                         <?= $this->render('_categories-dropdown') ?>
                         <li class="nav-item">
                             <a class="bricks-nav-link nav-link bricks-wizard-nav-btn" href="#" data-bs-toggle="modal" data-bs-target="#wizardModal">
@@ -256,6 +238,7 @@ if ($socialImage !== '') {
             </div>
         </nav>
     </header>
+    <?= $this->render('_mobile-menu') ?>
 
     <?php $isFullWidth = !empty($this->params['fullWidth']); ?>
     <main role="main" class="flex-shrink-0<?= $isFullWidth ? ' bricks-main--full-width' : '' ?>">

@@ -9,15 +9,7 @@ use yii\helpers\Url;
 
 $currentLanguage = (string)Yii::$app->language;
 
-$names = [
-    'en' => 'English',
-    'pl' => 'Polski',
-    'de' => 'Deutsch',
-    'fr' => 'Français',
-    'es' => 'Español',
-    'it' => 'Italiano',
-    'ja' => '日本語',
-];
+$names = SeoHelper::LANGUAGE_NAMES;
 
 $flagUrl = static function (string $language): string {
     return Url::to('@web/images/flags/' . $language . '.svg');

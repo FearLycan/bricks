@@ -1578,4 +1578,5 @@ return [
     'In action' => 'W akcji',
     'Box' => 'Pudełko',
     'Dimensions' => 'Wymiary',
+    'Menu' => 'Menu',
 ];
