@@ -79,7 +79,7 @@ class SettingsController extends Controller
         if ($form->load(Yii::$app->request->post()) && $form->save()) {
             RateLimiter::reset($limitKey);
             // The auth key changed: sign this browser in again, the others stay out.
-            Yii::$app->user->login($user, $remembered ? 3600 * 24 * 30 : 0);
+            Yii::$app->user->switchIdentity($user, $remembered ? 3600 * 24 * 30 : 0);
             Yii::$app->session->setFlash('success', T::tr('Password changed. You have been signed out on your other devices.'));
 
             return $this->redirect(['index']);

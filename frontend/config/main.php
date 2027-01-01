@@ -37,6 +37,10 @@ return [
     // at the current language's homepage instead of the English "/".
     'on beforeAction'     => static function (): void {
         Yii::$app->homeUrl = \frontend\components\LangUrl::to('/');
+        // Statistics for the admin panel (one write per 10 minutes).
+        if (!Yii::$app->user->isGuest) {
+            \common\models\UserActivity::recordSeen((int)Yii::$app->user->id);
+        }
     },
     'controllerNamespace' => 'frontend\controllers',
     'defaultRoute'        => 'homepage/home/index',
@@ -72,6 +76,11 @@ return [
             'enableAutoLogin' => true,
             'loginUrl'        => ['auth/login'],
             'identityCookie'  => ['name' => '_brick-number'] + $cookieParams,
+            'on afterLogin'   => static function (\yii\web\UserEvent $event): void {
+                if (!$event->cookieBased) {
+                    \common\models\UserActivity::recordLogin((int)$event->identity->getId());
+                }
+            },
         ],
         'session'      => [
             'name' => 'brick-session',

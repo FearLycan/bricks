@@ -1,12 +1,14 @@
 <?php
 
 use common\models\User;
+use common\models\UserActivity;
 use yii\helpers\Html;
 use yii\widgets\DetailView;
 
 /**
  * @var yii\web\View $this
  * @var User         $model
+ * @var array{owned:int, wishlist:int, reviews:int} $content
  */
 
 $this->title = $model->username;
@@ -53,4 +55,25 @@ $this->params['breadcrumbs'][] = $this->title;
             'updated_at:datetime',
         ],
     ]) ?>
+
+    <h2 class="h5 mt-4 mb-3">Activity</h2>
+    <?php $activity = $model->activity ?? new UserActivity(); ?>
+    <?= DetailView::widget([
+        'model' => $activity,
+        'options' => ['class' => 'table table-sm detail-view backend-detail-view'],
+        'attributes' => [
+            'email_verified_at:datetime',
+            'last_login_at:datetime',
+            ['attribute' => 'login_count', 'value' => (int)$activity->login_count],
+            'last_seen_at:datetime',
+            ['attribute' => 'active_days', 'value' => (int)$activity->active_days],
+            'signup_language',
+            'last_language',
+            'last_device',
+            ['label' => 'Owned sets', 'value' => $content['owned']],
+            ['label' => 'Wishlist', 'value' => $content['wishlist']],
+            ['label' => 'Reviews', 'value' => $content['reviews']],
+        ],
+    ]) ?>
+    <p class="text-body-secondary small">Collected since 1 January 2027. "Last seen" is saved at most every 10 minutes and only for visits while signed in.</p>
 </div>

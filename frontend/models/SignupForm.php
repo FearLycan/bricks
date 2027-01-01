@@ -3,8 +3,10 @@
 namespace frontend\models;
 
 use common\models\User;
+use common\models\UserActivity;
 use frontend\components\AuthMailer;
 use frontend\components\T;
+use Yii;
 use yii\base\Model;
 
 class SignupForm extends Model
@@ -66,6 +68,7 @@ class SignupForm extends Model
             return null;
         }
 
+        UserActivity::recordSignup((int)$user->id, (string)Yii::$app->language);
         $this->mailSent = AuthMailer::sendVerification($user);
 
         return $user;

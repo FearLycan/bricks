@@ -29,6 +29,7 @@ use yii\web\IdentityInterface;
  * @property string  $password write-only password
  *
  * @property UserSettings|null $settings
+ * @property UserActivity|null $activity
  */
 class User extends ActiveRecord implements IdentityInterface
 {
@@ -294,6 +295,11 @@ class User extends ActiveRecord implements IdentityInterface
     public function getSettings(): \yii\db\ActiveQuery
     {
         return $this->hasOne(UserSettings::class, ['user_id' => 'id']);
+    }
+
+    public function getActivity(): \yii\db\ActiveQuery
+    {
+        return $this->hasOne(UserActivity::class, ['user_id' => 'id']);
     }
 
     public function getOrCreateSettings(): UserSettings

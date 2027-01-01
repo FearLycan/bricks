@@ -1574,4 +1574,5 @@ return [
     'If you did not ask for this, ignore this email. Your password will not change.' => 'お心当たりがない場合は、このメールを無視してください。パスワードは変更されません。',
     'Button not working? Copy this address into your browser:' => 'ボタンが機能しない場合は、このアドレスをブラウザにコピーしてください：',
     'This email was sent by {app}.' => 'このメールは{app}から送信されました。',
+    'User account (optional): email address, username and the settings, reviews and lists you save, plus basic account statistics: when you signed in and last visited, how many days you were active, your language and type of device. You can ask us to delete your account at any time.' => 'ユーザーアカウント（任意）：メールアドレス、ユーザー名、保存した設定・レビュー・リスト、および基本的な利用統計（ログイン日時、最終訪問日時、利用日数、言語、端末の種類）。アカウントの削除はいつでもご依頼いただけます。',
 ];

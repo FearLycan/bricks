@@ -26,7 +26,7 @@ $sections = [
     ],
     T::tr('What data we collect') => [
         T::tr('Contact form: your name, email address and message. We use them only to reply to you and keep them no longer than needed to handle your request.'),
-        T::tr('User account (optional): email address, username and the settings, reviews and lists you save. You can ask us to delete your account at any time.'),
+        T::tr('User account (optional): email address, username and the settings, reviews and lists you save, plus basic account statistics: when you signed in and last visited, how many days you were active, your language and type of device. You can ask us to delete your account at any time.'),
         T::tr('Analytics: we use Google Analytics 4 to understand how the site is used (pages viewed, approximate location, device type). Google may set cookies for this purpose.'),
         T::tr('Advertising: some pages show ads served by Google AdSense. Google and its partners may use cookies to show and measure ads, including personalised ads where permitted. You can manage ad personalisation at adssettings.google.com.'),
         T::tr('Server logs: our hosting provider records technical data such as IP address, browser and requested URL to keep the service secure and working. Logs are kept for a limited time.'),
@@ -53,7 +53,7 @@ $sections = [
 <div class="site-privacy col-lg-9">
     <h1><?= Html::encode($this->title) ?></h1>
     <p class="text-body-secondary small">
-        <?= Html::encode(T::tr('Last updated: {date}', ['date' => Yii::$app->formatter->asDate('2026-11-11', 'long')])) ?>
+        <?= Html::encode(T::tr('Last updated: {date}', ['date' => Yii::$app->formatter->asDate('2027-01-01', 'long')])) ?>
     </p>
 
     <?php foreach ($sections as $heading => $paragraphs): ?>

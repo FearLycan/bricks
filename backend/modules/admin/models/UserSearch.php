@@ -23,7 +23,7 @@ class UserSearch extends User
 
     public function search(array $params): ActiveDataProvider
     {
-        $query = User::find();
+        $query = User::find()->joinWith('activity');
 
         $this->load($params);
         if (!$this->validate()) {
@@ -31,10 +31,10 @@ class UserSearch extends User
         }
 
         $query->andFilterWhere([
-            'id' => $this->id,
-            'status' => $this->status,
-            'created_at' => $this->created_at,
-            'updated_at' => $this->updated_at,
+            '{{%user}}.id'         => $this->id,
+            '{{%user}}.status'     => $this->status,
+            '{{%user}}.created_at' => $this->created_at,
+            '{{%user}}.updated_at' => $this->updated_at,
         ]);
 
         $query->andFilterWhere(['like', 'username', $this->username])
@@ -53,6 +53,17 @@ class UserSearch extends User
             ],
             'sort'       => [
                 'defaultOrder' => ['id' => SORT_DESC],
+                'attributes'   => [
+                    'id',
+                    'username',
+                    'email',
+                    'role',
+                    'status',
+                    'created_at',
+                    'last_login_at' => ['default' => SORT_DESC],
+                    'last_seen_at'  => ['default' => SORT_DESC],
+                    'active_days'   => ['default' => SORT_DESC],
+                ],
             ],
         ]);
     }
