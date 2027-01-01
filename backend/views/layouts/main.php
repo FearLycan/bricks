@@ -7,7 +7,6 @@
 use backend\assets\AppAsset;
 use backend\components\AdminNavigation;
 use common\widgets\Alert;
-use frontend\components\T;
 use yii\bootstrap5\Breadcrumbs;
 use yii\bootstrap5\Html;
 use yii\bootstrap5\Nav;
@@ -53,97 +52,14 @@ AppAsset::register($this);
                     <?= Nav::widget([
                             'options'      => ['class' => 'nav nav-pills flex-column mb-auto'],
                             'encodeLabels' => false,
-                            'items'        => [
-                                    [
-                                            'label'       => '<i class="bi bi-speedometer2"></i> ' . T::tr('Dashboard'),
-                                            'linkOptions' => ['class' => 'nav-link text-white'],
-                                            'url'         => ['/admin/dashboard/index'],
-                                            'active'      => Yii::$app->controller->id === 'dashboard',
-                                    ],
-                                    [
-                                            'label'       => '<i class="bi bi-list-ul"></i> ' . T::tr('Set'),
-                                            'linkOptions' => ['class' => 'nav-link text-white'],
-                                            'url'         => ['/admin/set/index'],
-                                            'active'      => Yii::$app->controller->id === 'set',
-                                    ],
-                                    [
-                                            'label'       => '<i class="bi bi-shop"></i> ' . T::tr('Store'),
-                                            'linkOptions' => ['class' => 'nav-link text-white'],
-                                            'url'         => ['/admin/store/index'],
-                                            'active'      => Yii::$app->controller->id === 'store',
-                                    ],
-                                    AdminNavigation::buildOfferImportLinksItem('<i class="bi bi-link-45deg"></i> ' . T::tr('Offer Import Links'), Yii::$app->controller->id === 'set-offer-import'),
-                                    [
-                                            'label'       => '<i class="bi bi-tags"></i> ' . T::tr('Tag'),
-                                            'linkOptions' => ['class' => 'nav-link text-white'],
-                                            'url'         => ['/admin/tag/index'],
-                                            'active'      => Yii::$app->controller->id === 'tag',
-                                    ],
-                                    [
-                                            'label'       => '<i class="bi bi-collection"></i> ' . T::tr('Theme'),
-                                            'linkOptions' => ['class' => 'nav-link text-white'],
-                                            'url'         => ['/admin/theme/index'],
-                                            'active'      => Yii::$app->controller->id === 'theme',
-                                    ],
-                                    [
-                                            'label'       => '<i class="bi bi-folder"></i> ' . T::tr('Theme Group'),
-                                            'linkOptions' => ['class' => 'nav-link text-white'],
-                                            'url'         => ['/admin/theme-group/index'],
-                                            'active'      => Yii::$app->controller->id === 'theme-group',
-                                    ],
-                                    [
-                                            'label'       => '<i class="bi bi-people"></i> ' . T::tr('User'),
-                                            'linkOptions' => ['class' => 'nav-link text-white'],
-                                            'url'         => ['/admin/user/index'],
-                                            'active'      => Yii::$app->controller->id === 'user',
-                                    ],
-                                    [
-                                            'label'       => '<i class="bi bi-journal-text"></i> Logs',
-                                            'linkOptions' => ['class' => 'nav-link text-white'],
-                                            'url'         => ['/admin/log/index'],
-                                            'active'      => Yii::$app->controller->id === 'log',
-                                    ],
-                                    [
-                                            'label'       => '<i class="bi bi-graph-up"></i> Traffic',
-                                            'linkOptions' => ['class' => 'nav-link text-white'],
-                                            'url'         => ['/admin/traffic/index'],
-                                            'active'      => Yii::$app->controller->id === 'traffic',
-                                    ],
-                                    [
-                                            'label'       => '<i class="bi bi-cursor"></i> Store clicks',
-                                            'linkOptions' => ['class' => 'nav-link text-white'],
-                                            'url'         => ['/admin/click/index'],
-                                            'active'      => Yii::$app->controller->id === 'click',
-                                    ],
-                                    [
-                                            'label'       => '<i class="bi bi-envelope"></i> Messages' . ($unreadMessages > 0 ? ' <span class="badge text-bg-danger rounded-pill ms-1">' . $unreadMessages . '</span>' : ''),
-                                            'linkOptions' => ['class' => 'nav-link text-white'],
-                                            'url'         => ['/admin/message/index'],
-                                            'active'      => Yii::$app->controller->id === 'message',
-                                    ],
-                                    [
-                                            'label'       => '<i class="bi bi-terminal"></i> Activity',
-                                            'linkOptions' => ['class' => 'nav-link text-white'],
-                                            'url'         => ['/admin/console/index'],
-                                            'active'      => Yii::$app->controller->id === 'console',
-                                    ],
-                            ],
+                            'items'        => AdminNavigation::items((string)Yii::$app->controller->id, $unreadMessages),
                     ]) ?>
 
                     <hr>
-                    <div class="dropdown">
-                        <a href="#" class="d-flex align-items-center text-white text-decoration-none dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
-                            <img src="https://placehold.co/64" alt="" width="32" height="32" class="rounded-circle me-2"> <strong><?= Yii::$app->user->identity->username ?></strong>
-                        </a>
-                        <ul class="dropdown-menu dropdown-menu-dark text-small shadow">
-                            <li><a class="dropdown-item" href="#">New project...</a></li>
-                            <li><a class="dropdown-item" href="#">Settings</a></li>
-                            <li><a class="dropdown-item" href="#">Profile</a></li>
-                            <li>
-                                <hr class="dropdown-divider">
-                            </li>
-                            <li><a class="dropdown-item" data-method="post" href="/site/logout">Sign out</a></li>
-                        </ul>
+                    <div class="d-flex align-items-center gap-2 text-white">
+                        <i class="bi bi-person-circle"></i>
+                        <strong class="text-truncate"><?= Html::encode(Yii::$app->user->identity->username) ?></strong>
+                        <?= Html::a('Sign out', ['/site/logout'], ['class' => 'sidebar-signout ms-auto text-nowrap', 'data-method' => 'post']) ?>
                     </div>
                 </div>
 
