@@ -360,6 +360,10 @@
                 panel.hide();
             });
         });
+        // The language list opens below the fold: bring it into view.
+        document.getElementById('bricksMenuLanguages').addEventListener('shown.bs.collapse', (event) => {
+            event.target.scrollIntoView({block: 'end', behavior: 'smooth'});
+        });
         // Rotated to a width where the desktop menu takes over.
         window.matchMedia('(min-width: 768px)').addEventListener('change', () => panel.hide());
     }

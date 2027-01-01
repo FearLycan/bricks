@@ -1096,7 +1096,9 @@ a, button {
     text-transform: uppercase;
 }
 
-.bricks-menu-languages { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.5rem; }
+.bricks-menu-row--language { border-top: 1px solid #eef0f3; border-bottom: 0; color: #4a5160; font-size: 0.92rem; }
+#bricksMenuLanguages { flex: none; }
+.bricks-menu-languages { padding: 0.25rem 1rem 1rem; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.5rem; }
 
 .bricks-menu-languages a {
     display: flex;
@@ -1116,7 +1118,6 @@ a, button {
 .bricks-menu-languages a.is-active { border-color: #FFD700; background: #FFF6CC; }
 .bricks-menu-languages .bricks-flag { width: 26px; height: 17px; }
 
-.bricks-menu-account { margin-top: 1.25rem; }
 .bricks-menu-account .bricks-menu-links { padding: 0; }
 .bricks-menu-heading--name { text-transform: none; letter-spacing: 0; color: #1a1a2e; font-size: 0.95rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .bricks-menu-auth { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; }

@@ -17,6 +17,10 @@ $menu = new MenuService();
 $mainItems = $menu->getMainItems();
 $shownUrls = array_column($mainItems, 'url');
 $user = Yii::$app->user->identity;
+$languageName = SeoHelper::LANGUAGE_NAMES[Yii::$app->language] ?? SeoHelper::LANGUAGE_NAMES['en'];
+$flag = static fn(string $language): string => Html::img('@web/images/flags/' . $language . '.svg', [
+    'class' => 'bricks-flag', 'alt' => '', 'width' => 26, 'height' => 17, 'loading' => 'lazy',
+]);
 ?>
 
 <div class="offcanvas offcanvas-end bricks-menu d-md-none" tabindex="-1" id="bricksMobileMenu" aria-labelledby="bricksMobileMenuTitle">
@@ -48,19 +52,6 @@ $user = Yii::$app->user->identity;
         <button type="button" class="bricks-menu-row" data-menu-modal="#wizardModal"><?= Html::encode(T::tr('Find a Set')) ?></button>
 
         <div class="bricks-menu-foot">
-            <p class="bricks-menu-heading"><?= Html::encode(T::tr('Language')) ?></p>
-            <div class="bricks-menu-languages">
-                <?php foreach (SeoHelper::SUPPORTED_LANGUAGES as $language): ?>
-                    <?php $isActive = $language === Yii::$app->language; ?>
-                    <?= Html::a(
-                        Html::img('@web/images/flags/' . $language . '.svg', ['class' => 'bricks-flag', 'alt' => '', 'width' => 26, 'height' => 17, 'loading' => 'lazy'])
-                        . Html::encode(SeoHelper::LANGUAGE_NAMES[$language]),
-                        SeoHelper::buildCurrentUrlInLanguage($language),
-                        ['class' => $isActive ? 'is-active' : null, 'aria-current' => $isActive ? 'true' : null, 'hreflang' => $language, 'lang' => $language]
-                    ) ?>
-                <?php endforeach; ?>
-            </div>
-
             <div class="bricks-menu-account">
                 <?php if ($user instanceof User): ?>
                     <p class="bricks-menu-heading bricks-menu-heading--name"><?= Html::encode($user->username) ?></p>
@@ -84,6 +75,27 @@ $user = Yii::$app->user->identity;
                         <?= Html::a(Html::encode(T::tr('Register')), ['/auth/signup'], ['class' => 'btn btn-primary']) ?>
                     </div>
                 <?php endif; ?>
+            </div>
+        </div>
+
+        <?php // Rarely needed: one row at the very bottom. ?>
+        <button type="button" class="bricks-menu-row bricks-menu-row--language" data-bs-toggle="collapse" data-bs-target="#bricksMenuLanguages" aria-expanded="false" aria-controls="bricksMenuLanguages"
+                aria-label="<?= Html::encode(T::tr('Change language')) ?>: <?= Html::encode($languageName) ?>">
+            <?= $flag(Yii::$app->language) ?>
+            <?= Html::encode($languageName) ?>
+            <i class="ph ph-caret-down" aria-hidden="true"></i>
+        </button>
+        <div class="collapse" id="bricksMenuLanguages">
+            <div class="bricks-menu-languages">
+                <?php foreach (SeoHelper::SUPPORTED_LANGUAGES as $language): ?>
+                    <?php $isActive = $language === Yii::$app->language; ?>
+                    <?= Html::a(
+                        $flag($language)
+                        . Html::encode(SeoHelper::LANGUAGE_NAMES[$language]),
+                        SeoHelper::buildCurrentUrlInLanguage($language),
+                        ['class' => $isActive ? 'is-active' : null, 'aria-current' => $isActive ? 'true' : null, 'hreflang' => $language, 'lang' => $language]
+                    ) ?>
+                <?php endforeach; ?>
             </div>
         </div>
     </nav>
