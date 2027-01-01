@@ -22,7 +22,7 @@ use yii\helpers\Json;
 final class ConsoleRunner
 {
     /**
-     * route => [option => type]. Types: bool, int, date (Y-m-d), digits. Key `_args` lists
+     * route => [option => type]. Types: bool, int, date (Y-m-d), digits, email. Key `_args` lists
      * positional arguments in order, with their types.
      */
     public const ALLOWED = [
@@ -40,6 +40,7 @@ final class ConsoleRunner
         'brickset/usage'                       => [],
         'brickset/import-bundles'              => [],
         'set/list-broken-slugs'                => [],
+        'mail/test'                            => ['_args' => ['to' => 'email']],
         // git pull --ff-only origin master + migrate/up (console/controllers/DeployController).
         'deploy/status'                        => [],
         'deploy/run'                           => [],
@@ -182,6 +183,7 @@ final class ConsoleRunner
             'bool'   => in_array($value, ['0', '1'], true),
             'int'    => preg_match('/^\d{1,7}$/', $value) === 1,
             'digits' => preg_match('/^\d{1,20}$/', $value) === 1,
+            'email'  => filter_var($value, FILTER_VALIDATE_EMAIL) !== false && !str_starts_with($value, '-'),
             'date'   => preg_match('/^\d{4}-\d{2}-\d{2}$/', $value) === 1 && strtotime($value) !== false,
             default  => false,
         };

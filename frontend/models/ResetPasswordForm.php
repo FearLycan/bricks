@@ -2,13 +2,16 @@
 
 namespace frontend\models;
 
+use common\components\LoginGuard;
 use common\models\User;
-use Yii;
+use frontend\components\T;
 use yii\base\InvalidArgumentException;
 use yii\base\Model;
 
 class ResetPasswordForm extends Model
 {
+    use PasswordRulesTrait;
+
     public string $password = '';
     public string $password_repeat = '';
 
@@ -32,49 +35,15 @@ class ResetPasswordForm extends Model
 
     public function rules(): array
     {
-        return [
-            ['password', 'required'],
-            ['password', 'string', 'min' => Yii::$app->params['user.passwordMinLength']],
-            ['password', 'string', 'max' => 72],
-            ['password', 'validatePasswordStrength'],
-
-            ['password_repeat', 'required'],
-            ['password_repeat', 'compare', 'compareAttribute' => 'password', 'message' => 'Passwords do not match.'],
-        ];
+        return $this->passwordRules();
     }
 
     public function attributeLabels(): array
     {
         return [
-            'password_repeat' => 'Repeat password',
+            'password'        => T::tr('New password'),
+            'password_repeat' => T::tr('Repeat new password'),
         ];
-    }
-
-    public function validatePasswordStrength(string $attribute): void
-    {
-        if ($this->hasErrors($attribute)) {
-            return;
-        }
-
-        $password = $this->$attribute;
-        $missing = [];
-
-        if (!preg_match('/[A-Z]/', $password)) {
-            $missing[] = 'an uppercase letter';
-        }
-        if (!preg_match('/[a-z]/', $password)) {
-            $missing[] = 'a lowercase letter';
-        }
-        if (!preg_match('/\d/', $password)) {
-            $missing[] = 'a number';
-        }
-        if (!preg_match('/[^a-zA-Z0-9]/', $password)) {
-            $missing[] = 'a special character';
-        }
-
-        if ($missing) {
-            $this->addError($attribute, 'Password must contain ' . implode(', ', $missing) . '.');
-        }
     }
 
     public function resetPassword(): bool
@@ -84,6 +53,12 @@ class ResetPasswordForm extends Model
         $user->removePasswordResetToken();
         $user->generateAuthKey();
 
-        return $user->save();
+        if (!$user->save()) {
+            return false;
+        }
+
+        LoginGuard::unlock($user);
+
+        return true;
     }
 }

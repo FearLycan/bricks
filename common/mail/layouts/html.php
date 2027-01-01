@@ -8,7 +8,7 @@ use yii\helpers\Html;
 ?>
 <?php $this->beginPage() ?>
 <!DOCTYPE html>
-<html lang="en" xmlns="http://www.w3.org/1999/xhtml">
+<html lang="<?= Html::encode(Yii::$app->language) ?>" xmlns="http://www.w3.org/1999/xhtml">
 <head>
     <meta http-equiv="Content-Type" content="text/html; charset=<?= Yii::$app->charset ?>" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -70,8 +70,7 @@ use yii\helpers\Html;
                                         <tr>
                                             <td style="border-top:1px solid #f0f2f6;padding-top:20px;">
                                                 <p style="margin:0;font-size:12px;color:#9ca3af;line-height:1.6;">
-                                                    This email was sent by <strong style="color:#6b7280;"><?= Html::encode(Yii::$app->name) ?></strong>.
-                                                    If you didn't request this, you can safely ignore this message.
+                                                    <?= Html::encode(Yii::t('app', 'This email was sent by {app}.', ['app' => Yii::$app->name])) ?>
                                                 </p>
                                             </td>
                                         </tr>
@@ -87,7 +86,7 @@ use yii\helpers\Html;
                 <tr>
                     <td align="center" style="padding-top:28px;">
                         <p style="margin:0;font-size:12px;color:#9ca3af;">
-                            &copy; <?= date('Y') ?> <?= Html::encode(Yii::$app->name) ?>. All rights reserved.
+                            &copy; <?= date('Y') ?> <?= Html::encode(Yii::$app->name) ?>
                         </p>
                     </td>
                 </tr>

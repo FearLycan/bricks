@@ -167,9 +167,9 @@ $this->registerCss('
 
         <?= $form->field($model, 'username', ['options' => ['class' => 'mb-3']])->textInput([
             'autofocus'   => true,
-            'placeholder' => T::tr('Username'),
+            'placeholder' => T::tr('Username or email'),
             'class'       => 'form-control',
-        ])->label(T::tr('Username')) ?>
+        ])->label(T::tr('Username or email')) ?>
 
         <div class="mb-3">
             <?= $form->field($model, 'password', [

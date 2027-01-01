@@ -21,6 +21,8 @@ if (is_file($frontendLocal)) {
     }
 }
 
+$cookieParams = require __DIR__ . '/../../common/config/cookie-params.php';
+
 return [
     'id'                  => 'app-backend',
     'basePath'            => dirname(__DIR__),
@@ -32,23 +34,30 @@ return [
             'appendTimestamp' => true,
         ],
         'request'      => [
-            'csrfParam' => '_csrf-backend',
+            'csrfParam'  => '_csrf-backend',
+            'csrfCookie' => $cookieParams,
         ],
         'user'         => [
             'identityClass'   => User::class,
             'enableAutoLogin' => true,
-            'identityCookie'  => ['name' => '_identity-backend', 'httpOnly' => true],
+            'identityCookie'  => ['name' => '_identity-backend'] + $cookieParams,
         ],
         'session'      => [
             // this is the name of the session cookie used for login on the backend
             'name' => 'advanced-backend',
+            'cookieParams' => [
+                'httponly' => true,
+                'secure'   => $cookieParams['secure'],
+                'samesite' => $cookieParams['sameSite'],
+            ],
         ],
         'log'          => [
             'traceLevel' => YII_DEBUG ? 3 : 0,
             'targets'    => [
                 [
-                    'class'  => \yii\log\FileTarget::class,
-                    'levels' => ['error', 'warning'],
+                    'class'    => \yii\log\FileTarget::class,
+                    'levels'   => ['error', 'warning'],
+                    'maskVars' => require __DIR__ . '/../../common/config/log-mask.php',
                 ],
                 [
                     // Audit trail of admin/console/run (command starts and refusals).
@@ -67,9 +76,10 @@ return [
                     'logVars'    => [],
                 ],
                 [
-                    'class'  => \common\components\log\DbLogTarget::class,
-                    'levels' => ['error', 'warning'],
-                    'except' => ['yii\db\*', 'yii\web\HttpException:4*'],
+                    'class'   => \common\components\log\DbLogTarget::class,
+                    'levels'  => ['error', 'warning'],
+                    'except'  => ['yii\db\*', 'yii\web\HttpException:4*'],
+                    'logVars' => [],
                 ],
             ],
         ],

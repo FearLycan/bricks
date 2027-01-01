@@ -6,10 +6,15 @@ use Yii;
 use yii\base\Model;
 
 /**
- * Login form
+ * Login form (frontend and backend). Call it through common\components\LoginGuard,
+ * which limits the attempts.
  */
 class LoginForm extends Model
 {
+    /** Checked when there is no such user, so both answers take the same time. */
+    private const DUMMY_HASH = '$2y$13$ehbY1YR68viLhH2/X.z1Q.CFXgkofOibAbZhUhufzdDdDKUGTCZHW';
+
+    /** Username or e-mail address. */
     public $username;
     public $password;
     public $rememberMe = true;
@@ -23,9 +28,20 @@ class LoginForm extends Model
     public function rules()
     {
         return [
+            ['username', 'trim'],
             [['username', 'password'], 'required'],
+            [['username', 'password'], 'string', 'max' => 255],
             ['rememberMe', 'boolean'],
             ['password', 'validatePassword'],
+        ];
+    }
+
+    public function attributeLabels()
+    {
+        return [
+            'username'   => Yii::t('app', 'Username or email'),
+            'password'   => Yii::t('app', 'Password'),
+            'rememberMe' => Yii::t('app', 'Remember me'),
         ];
     }
 
@@ -38,22 +54,25 @@ class LoginForm extends Model
             return;
         }
 
-        $user = $this->getUser();
+        $user = $this->findUser();
+        $passwordOk = $user
+            ? $user->validatePassword($this->password)
+            : Yii::$app->security->validatePassword($this->password, self::DUMMY_HASH);
 
-        if (!$user || !$user->validatePassword($this->password)) {
-            $this->addError($attribute, 'Incorrect username or password.');
+        if (!$user || !$passwordOk) {
+            $this->addError($attribute, Yii::t('app', 'Incorrect username, email or password.'));
             return;
         }
 
         $status = (int)$user->status;
 
         if ($status === User::STATUS_INACTIVE) {
-            $this->addError($attribute, 'Please verify your email address before signing in. You can request a new verification link from the sign-in page.');
+            $this->addError($attribute, Yii::t('app', 'Please verify your email address before signing in. You can request a new verification link below.'));
             return;
         }
 
         if ($status !== User::STATUS_ACTIVE) {
-            $this->addError($attribute, 'Incorrect username or password.');
+            $this->addError($attribute, Yii::t('app', 'Incorrect username, email or password.'));
         }
     }
 
@@ -68,7 +87,7 @@ class LoginForm extends Model
             return false;
         }
 
-        $user = $this->getUser();
+        $user = $this->findUser();
         if (!$user || (int)$user->status !== User::STATUS_ACTIVE) {
             return false;
         }
@@ -77,19 +96,28 @@ class LoginForm extends Model
     }
 
     /**
-     * Finds user by [[username]] regardless of status, so we can give better
+     * Finds user by username or e-mail regardless of status, so we can give better
      * feedback for inactive accounts. The login() method gates by status.
      */
-    protected function getUser(): ?User
+    public function findUser(): ?User
     {
         if (!$this->_userResolved) {
-            $this->_user = User::find()
-                ->where(['username' => $this->username])
-                ->andWhere(['!=', 'status', User::STATUS_DELETED])
-                ->one();
+            $login = (string)$this->username;
+            $this->_user = $this->findBy('username', $login);
+            if ($this->_user === null && str_contains($login, '@')) {
+                $this->_user = $this->findBy('email', $login);
+            }
             $this->_userResolved = true;
         }
 
         return $this->_user;
+    }
+
+    private function findBy(string $attribute, string $value): ?User
+    {
+        return User::find()
+            ->where([$attribute => $value])
+            ->andWhere(['!=', 'status', User::STATUS_DELETED])
+            ->one();
     }
 }

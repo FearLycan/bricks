@@ -2,12 +2,14 @@
 
 namespace backend\controllers;
 
+use common\components\LoginGuard;
 use common\models\LoginForm;
 use Yii;
 use yii\filters\VerbFilter;
 use yii\filters\AccessControl;
 use yii\web\Controller;
 use yii\web\Response;
+use yii\web\TooManyRequestsHttpException;
 
 /**
  * Site controller
@@ -79,8 +81,14 @@ class SiteController extends Controller
         $this->layout = 'blank';
 
         $model = new LoginForm();
-        if ($model->load(Yii::$app->request->post()) && $model->login()) {
-            return $this->goBack();
+        if ($model->load(Yii::$app->request->post())) {
+            $result = LoginGuard::login($model, (string)Yii::$app->request->userIP);
+            if ($result === null) {
+                throw new TooManyRequestsHttpException('Too many attempts. Please try again later.');
+            }
+            if ($result) {
+                return $this->goBack();
+            }
         }
 
         $model->password = '';

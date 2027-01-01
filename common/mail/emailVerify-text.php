@@ -1,18 +1,24 @@
 <?php
 
+use frontend\components\T;
+
 /** @var yii\web\View $this */
 /** @var common\models\User $user */
 
 $verifyLink = Yii::$app->urlManager->createAbsoluteUrl(['auth/verify-email', 'token' => $user->verification_token]);
-$expireHours = (int)(Yii::$app->params['user.verificationTokenExpire'] / 3600);
-$expireLabel = $expireHours . ' ' . ($expireHours === 1 ? 'hour' : 'hours');
+$hours = (int)(Yii::$app->params['user.verificationTokenExpire'] / 3600);
 ?>
-Hello <?= $user->username ?>,
+<?= T::tr('Hi {name},', ['name' => $user->username]) ?>
 
-Thank you for registering at <?= Yii::$app->name ?>!
 
-Please verify your email address by visiting the link below (valid for <?= $expireLabel ?>):
+<?= T::tr('Thanks for signing up to {app}. Open this link to confirm your email address:', ['app' => Yii::$app->name]) ?>
+
 
 <?= $verifyLink ?>
 
-If you did not create an account, you can safely ignore this email.
+
+<?= T::tr('The link is valid for {hours} hours.', ['hours' => $hours]) ?>
+
+<?= T::tr('If it expires, you can request a new one on the sign-in page.') ?>
+
+<?= T::tr('If you did not create an account, you can ignore this email.') ?>
