@@ -8,7 +8,6 @@ use common\models\User;
 use common\models\UserActivity;
 use common\models\Wishlist;
 use yii\db\Expression;
-use yii\db\Query;
 
 /**
  * Numbers for the Users pages of the admin panel.
@@ -16,7 +15,7 @@ use yii\db\Query;
 class UserStats
 {
     /**
-     * @return array<int, array{label:string, value:int, hint:string}>
+     * @return array{total:int, inactive:int, new30:int, seen7:int, seen30:int}
      */
     public static function summary(): array
     {
@@ -27,30 +26,25 @@ class UserStats
         $new = (int)User::find()->where(['>=', 'created_at', new Expression('NOW() - INTERVAL 30 DAY')])->count();
 
         return [
-            ['label' => 'Accounts', 'value' => $total, 'hint' => "{$inactive} inactive (email not confirmed)"],
-            ['label' => 'New', 'value' => $new, 'hint' => 'registered in the last 30 days'],
-            ['label' => 'Seen in 7 days', 'value' => $seen(7), 'hint' => 'visited while signed in'],
-            ['label' => 'Seen in 30 days', 'value' => $seen(30), 'hint' => 'visited while signed in'],
+            'total'    => $total,
+            'inactive' => $inactive,
+            'new30'    => $new,
+            'seen7'    => $seen(7),
+            'seen30'   => $seen(30),
         ];
     }
 
     /**
-     * Lists and reviews per user.
+     * Lists and reviews of one user.
      *
-     * @param int[] $userIds
-     * @return array<int, array{owned:int, wishlist:int, reviews:int}>
+     * @return array{owned:int, wishlist:int, reviews:int}
      */
-    public static function content(array $userIds): array
+    public static function content(int $userId): array
     {
-        $out = array_fill_keys($userIds, ['owned' => 0, 'wishlist' => 0, 'reviews' => 0]);
-        foreach (['owned' => OwnedSet::tableName(), 'wishlist' => Wishlist::tableName(), 'reviews' => SetReview::tableName()] as $key => $table) {
-            $rows = (new Query())->select(['c' => 'COUNT(*)', 'user_id'])->from($table)
-                ->where(['user_id' => $userIds])->groupBy('user_id')->indexBy('user_id')->column();
-            foreach ($rows as $userId => $count) {
-                $out[$userId][$key] = (int)$count;
-            }
-        }
-
-        return $out;
+        return [
+            'owned'    => (int)OwnedSet::find()->where(['user_id' => $userId])->count(),
+            'wishlist' => (int)Wishlist::find()->where(['user_id' => $userId])->count(),
+            'reviews'  => (int)SetReview::find()->where(['user_id' => $userId])->count(),
+        ];
     }
 }

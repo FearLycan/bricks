@@ -39,7 +39,6 @@ class UserController extends Controller
             'searchModel'  => $searchModel,
             'dataProvider' => $dataProvider,
             'summary'      => UserStats::summary(),
-            'content'      => UserStats::content(array_map('intval', $dataProvider->getKeys())),
         ]);
     }
 
@@ -49,7 +48,7 @@ class UserController extends Controller
 
         return $this->render('view', [
             'model'   => $model,
-            'content' => UserStats::content([(int)$model->id])[(int)$model->id],
+            'content' => UserStats::content((int)$model->id),
         ]);
     }
 
