@@ -1579,4 +1579,5 @@ return [
     'Box' => 'Pudełko',
     'Dimensions' => 'Wymiary',
     'Menu' => 'Menu',
+    'View profile' => 'Zobacz profil',
 ];

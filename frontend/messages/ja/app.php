@@ -1579,4 +1579,5 @@ return [
     'Box' => 'パッケージ',
     'Dimensions' => 'サイズ',
     'Menu' => 'メニュー',
+    'View profile' => 'プロフィールを見る',
 ];
