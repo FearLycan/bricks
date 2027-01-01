@@ -25,7 +25,7 @@ final class ReadOnlySql
 
     /** Catalog, offers, reviews and error log. Anything else is refused. */
     public const ALLOWED_TABLES = [
-        'set', 'set_image', 'set_instruction', 'set_minifig', 'set_offer', 'set_offer_import',
+        'set', 'set_image', 'set_instruction', 'set_minifig', 'set_offer',
         'set_offer_review', 'set_offer_review_image', 'set_price', 'set_review', 'set_review_answer',
         'set_review_score', 'set_tag', 'store', 'tag', 'theme', 'theme_group', 'log',
     ];
