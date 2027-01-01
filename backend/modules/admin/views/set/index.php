@@ -1,6 +1,7 @@
 <?php
 
 use backend\components\grid\ActionColumn;
+use backend\components\grid\DateColumn;
 use backend\components\grid\FilterBar;
 use backend\components\grid\GridView;
 use backend\components\grid\StatusColumn;
@@ -49,6 +50,8 @@ $this->params['breadcrumbs'][] = $this->title;
                 'label'     => 'Theme',
                 'value'     => static fn(Set $model): string => $model->theme->name ?? '-',
             ],
+            ['class' => DateColumn::class, 'attribute' => 'created_at', 'label' => 'Created'],
+            ['class' => DateColumn::class, 'attribute' => 'updated_at', 'label' => 'Updated'],
             ['class' => StatusColumn::class],
             ['class' => ActionColumn::class],
         ],
