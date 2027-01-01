@@ -23,8 +23,11 @@ return [
         '43.172.0.0/15',     // Tencent Cloud
         '47.79.0.0/16',      // Alibaba Cloud
         '47.82.0.0/16',      // Alibaba Cloud
+        '198.15.136.0/24',   // ExaSearchBot, 2 pages/s from 200+ addresses (1.01.2027)
     ],
     'botGuard.rateLimit' => 60,
+    // Automated visitors only: page views per network (/24, IPv6 /48) per 5 minutes.
+    'botGuard.networkRateLimit' => 120,
     // Pinterest: code from "Claim website" (meta tag p:domain_verify), set in params-local.php.
     'pinterest.domainVerify' => '',
     // Sets per Pinterest feed per day (/pinterest/<board>.rss).

@@ -28,6 +28,10 @@ final class RequestFingerprintLog
     {
         try {
             if (!self::enabled()) {
+                // The files hold IP addresses: they must go even after logging stops.
+                if (random_int(1, 200) === 1) {
+                    self::prune(Yii::getAlias('@runtime/fingerprints'));
+                }
                 return;
             }
             $request = Yii::$app->request;

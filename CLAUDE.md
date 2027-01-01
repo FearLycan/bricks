@@ -131,7 +131,7 @@ Kanały RSS pod tablice: `/pinterest/all.rss`, `/pinterest/<slug-tematu>.rss` (t
 
 ## Ruch botów
 
-`frontend/components/BotGuard` decyduje per zapytanie: człowiek (GA + AdSense), automat (strona bez tagów: zadeklarowany bot, brak `Accept-Language` i `Sec-Fetch-*`, IP centrum danych poza iCloud Private Relay) albo blokada (pusty UA, `params['botGuard.blockCidrs']` → 403, limit `botGuard.rateLimit`/5 min → 429; zweryfikowane DNS-em wyszukiwarki zwolnione). Wymuszane w `on beforeRequest`. W layoucie tagi tylko gdy `!BotGuard::isAutomated()`.
+`frontend/components/BotGuard` decyduje per zapytanie: człowiek (GA + AdSense), automat (strona bez tagów: zadeklarowany bot, brak `Accept-Language` i `Sec-Fetch-*`, IP centrum danych poza iCloud Private Relay) albo blokada (pusty UA, `params['botGuard.blockCidrs']` → 403, boty z `BotGuard::BLOCKED_BOTS` (ta sama lista co w `docs/robots.txt.prod`) → 403, limit `botGuard.rateLimit`/5 min na IP → 429, a dla automatów dodatkowo `botGuard.networkRateLimit`/5 min na sieć /24 → 429, bo crawlery rozkładają ruch na setki adresów; zweryfikowane DNS-em wyszukiwarki zwolnione). MyDevil ma też własny test przeglądarki (Anubis): `devil www options brickatlas.shop pow off|on|always`, `on` = tylko podczas ataku. Wymuszane w `on beforeRequest`. W layoucie tagi tylko gdy `!BotGuard::isAutomated()`.
 
 ## Frontend
 
