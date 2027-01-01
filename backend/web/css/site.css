@@ -198,3 +198,57 @@ body {
 .form-group.has-error .help-block {
     color: #dc3545;
 }
+/* Users list */
+.user-list th {
+    font-size: 0.8rem;
+    white-space: nowrap;
+}
+
+.user-list th a {
+    color: #475569;
+    text-decoration: none;
+}
+
+.user-list th a::after {
+    content: "\2195";
+    margin-left: 0.3rem;
+    opacity: 0.4;
+}
+
+.user-list th a.asc::after {
+    content: "\2191";
+    opacity: 1;
+}
+
+.user-list th a.desc::after {
+    content: "\2193";
+    opacity: 1;
+}
+
+.user-list-avatar {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: #e8eefb;
+    color: #1d4ed8;
+    font-weight: 600;
+}
+
+.user-list-name {
+    color: #1e293b;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.user-list-sub {
+    color: #64748b;
+    font-size: 0.82rem;
+}
+
+.user-list-search {
+    max-width: 280px;
+}

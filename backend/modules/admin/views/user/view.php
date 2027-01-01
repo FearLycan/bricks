@@ -3,6 +3,7 @@
 use common\models\User;
 use common\models\UserActivity;
 use yii\helpers\Html;
+use yii\helpers\Url;
 use yii\widgets\DetailView;
 
 /**
@@ -21,6 +22,11 @@ $this->params['breadcrumbs'][] = $this->title;
         <div class="ms-auto d-flex gap-2">
             <?= Html::a('Back to list', ['index'], ['class' => 'btn btn-sm btn-outline-secondary']) ?>
             <?= Html::a('Update', ['update', 'id' => $model->id], ['class' => 'btn btn-sm btn-primary']) ?>
+            <?= Html::beginForm(['toggle-status', 'id' => $model->id], 'post', ['class' => 'd-inline']) ?>
+                <?= Html::hiddenInput('status', $model->isActive() ? '0' : '1') ?>
+                <?= Html::hiddenInput('returnUrl', Url::to(['view', 'id' => $model->id])) ?>
+                <button type="submit" class="btn btn-sm btn-outline-secondary"><?= $model->isActive() ? 'Deactivate' : 'Activate' ?></button>
+            <?= Html::endForm() ?>
             <?= Html::a('Delete', ['delete', 'id' => $model->id], [
                 'class' => 'btn btn-sm btn-outline-danger',
                 'data' => [

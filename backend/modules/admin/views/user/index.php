@@ -1,27 +1,29 @@
 <?php
 
+use backend\modules\admin\models\UserSearch;
 use common\models\User;
 use yii\bootstrap5\LinkPager;
-use yii\grid\ActionColumn;
 use yii\grid\GridView;
 use yii\helpers\Html;
-use yii\helpers\Url;
 
 /**
- * @var yii\web\View                            $this
- * @var backend\modules\admin\models\UserSearch $searchModel
- * @var yii\data\ActiveDataProvider             $dataProvider
- * @var array<int, array{label:string, value:int, hint:string}> $summary
- * @var array<int, array{owned:int, wishlist:int, reviews:int}> $content
+ * @var yii\web\View                $this
+ * @var UserSearch                  $searchModel
+ * @var yii\data\ActiveDataProvider $dataProvider
+ * @var array{total:int, inactive:int, new30:int, seen7:int, seen30:int} $summary
  */
 
 $this->title = 'Users';
 $this->params['breadcrumbs'][] = $this->title;
 
-$when = static fn(?string $date): string => $date === null
-    ? '<span class="text-body-secondary">no data</span>'
-    : Html::tag('span', Html::encode(Yii::$app->formatter->asRelativeTime($date)), ['title' => Yii::$app->formatter->asDatetime($date)]);
-$accents = ['dashboard-stat-card-primary', 'dashboard-stat-card-success', 'dashboard-stat-card-info', 'dashboard-stat-card-violet'];
+$date = static function (?string $date, string $empty): string {
+    if ($date === null) {
+        return '<span class="user-list-sub">' . Html::encode($empty) . '</span>';
+    }
+
+    return '<div class="text-nowrap">' . Html::encode(Yii::$app->formatter->asDatetime($date, 'd MMM yyyy, HH:mm')) . '</div>'
+        . '<div class="user-list-sub">' . Html::encode(Yii::$app->formatter->asRelativeTime($date)) . '</div>';
+};
 ?>
 <div class="user-index">
     <div class="d-flex align-items-center gap-2 mb-3">
@@ -31,99 +33,69 @@ $accents = ['dashboard-stat-card-primary', 'dashboard-stat-card-success', 'dashb
         </div>
     </div>
 
-    <div class="row g-3 mb-4">
-        <?php foreach ($summary as $i => $stat): ?>
-            <div class="col-sm-6 col-xl-3">
-                <div class="card shadow-sm border-0 h-100 dashboard-stat-card <?= $accents[$i % count($accents)] ?>">
-                    <div class="card-body">
-                        <div class="small text-uppercase mb-2 dashboard-stat-label"><?= Html::encode($stat['label']) ?></div>
-                        <div class="display-6 fw-semibold mb-1 dashboard-stat-value"><?= (int)$stat['value'] ?></div>
-                        <div class="small dashboard-stat-hint"><?= Html::encode($stat['hint']) ?></div>
-                    </div>
-                </div>
-            </div>
-        <?php endforeach; ?>
-    </div>
+    <p class="user-list-sub mb-3">
+        <b><?= $summary['total'] ?></b> accounts
+        · <b><?= $summary['new30'] ?></b> new in 30 days
+        · <b><?= $summary['seen7'] ?></b> seen in 7 days
+        · <b><?= $summary['seen30'] ?></b> seen in 30 days
+        · <b><?= $summary['inactive'] ?></b> inactive
+    </p>
+
+    <?= Html::beginForm(['index'], 'get', ['class' => 'd-flex flex-wrap gap-2 mb-3']) ?>
+        <?= Html::textInput('q', $searchModel->q, [
+            'class'       => 'form-control form-control-sm user-list-search',
+            'type'        => 'search',
+            'placeholder' => 'Name or email',
+            'aria-label'  => 'Name or email',
+        ]) ?>
+        <?= Html::dropDownList('show', $searchModel->show, UserSearch::showOptions(), [
+            'class'      => 'form-select form-select-sm w-auto',
+            'prompt'     => 'All accounts',
+            'aria-label' => 'Show',
+            'onchange'   => 'this.form.submit()',
+        ]) ?>
+        <?= Html::hiddenInput('sort', Yii::$app->request->get('sort'), ['disabled' => !is_string(Yii::$app->request->get('sort'))]) ?>
+        <button type="submit" class="btn btn-sm btn-outline-secondary">Search</button>
+    <?= Html::endForm() ?>
 
     <?= GridView::widget([
         'dataProvider' => $dataProvider,
-        'filterModel' => $searchModel,
-        'columns' => [
-            'username',
-            'email:email',
+        'layout'       => "<div class=\"table-responsive\">{items}</div>\n{pager}",
+        'tableOptions' => ['class' => 'table align-middle user-list'],
+        'emptyText'    => 'No accounts match.',
+        'columns'      => [
             [
-                'attribute' => 'role',
-                'filter' => User::getRoleOptions(),
-                'value' => static fn(User $model): string => $model->getRoleLabel(),
-            ],
-            [
-                'attribute' => 'status',
-                'filter' => User::getStatusOptions(),
-                'format' => 'raw',
-                'value' => static function (User $model): string {
-                    return Html::beginForm(['toggle-status', 'id' => $model->id], 'post', ['class' => 'mb-0 d-flex justify-content-center']) .
-                        Html::hiddenInput('returnUrl', Url::current()) .
-                        '<div class="form-check form-switch mb-0">' .
-                        Html::checkbox('status', $model->isActive(), [
-                            'class' => 'form-check-input',
-                            'role'  => 'switch',
-                            'label' => '',
-                        ]) .
-                        '</div>' .
-                        Html::endForm();
+                'attribute' => 'username',
+                'label'     => 'User',
+                'format'    => 'raw',
+                'value'     => static function (User $model): string {
+                    $badges = $model->isAdmin() ? ' <span class="badge text-bg-primary">Admin</span>' : '';
+                    if (!$model->isActive()) {
+                        $badges .= ' <span class="badge text-bg-warning">' . Html::encode($model->getStatusLabel()) . '</span>';
+                    }
+
+                    return '<div class="d-flex align-items-center gap-2">'
+                        . '<span class="user-list-avatar" aria-hidden="true">' . Html::encode(mb_strtoupper(mb_substr($model->username, 0, 1))) . '</span>'
+                        . '<div><div>' . Html::a(Html::encode($model->username), ['view', 'id' => $model->id], ['class' => 'user-list-name']) . $badges . '</div>'
+                        . '<div class="user-list-sub">' . Html::encode($model->email) . '</div></div></div>';
                 },
-                'options' => ['style' => 'width: 120px;'],
             ],
             [
-                'attribute' => 'created_at',
-                'label'     => 'Registered',
-                'filter'    => false,
-                'format'    => 'raw',
-                'value'     => static fn(User $model): string => $when($model->created_at),
-            ],
-            [
-                'attribute' => 'last_login_at',
-                'label'     => 'Last login',
-                'filter'    => false,
-                'format'    => 'raw',
-                'value'     => static fn(User $model): string => $when($model->activity?->last_login_at),
-            ],
-            [
-                'attribute' => 'last_seen_at',
+                'attribute' => 'last_seen',
                 'label'     => 'Last seen',
-                'filter'    => false,
                 'format'    => 'raw',
-                'value'     => static fn(User $model): string => $when($model->activity?->last_seen_at),
+                'value'     => static fn(User $model): string => $date($model->activity?->last_seen_at, 'no visits yet'),
             ],
             [
-                'attribute' => 'active_days',
-                'label'     => 'Active days',
-                'filter'    => false,
-                'value'     => static fn(User $model): int => (int)$model->activity?->active_days,
+                'attribute' => 'registered',
+                'label'     => 'Registered',
+                'format'    => 'raw',
+                'value'     => static fn(User $model): string => $date($model->created_at, '-'),
             ],
-            ['label' => 'Owned', 'value' => static fn(User $model): int => $content[$model->id]['owned'] ?? 0],
-            ['label' => 'Wishlist', 'value' => static fn(User $model): int => $content[$model->id]['wishlist'] ?? 0],
-            ['label' => 'Reviews', 'value' => static fn(User $model): int => $content[$model->id]['reviews'] ?? 0],
             [
-                'class' => ActionColumn::class,
-                'template' => '{view} {update} {delete}',
-                'options' => ['style' => 'width: 150px;'],
-                'buttons' => [
-                    'view' => static function (string $url): string {
-                        return Html::a('<i class="bi bi-eye"></i>', $url, ['class' => 'btn btn-sm btn-outline-secondary', 'title' => 'View']);
-                    },
-                    'update' => static function (string $url): string {
-                        return Html::a('<i class="bi bi-pencil"></i>', $url, ['class' => 'btn btn-sm btn-outline-primary', 'title' => 'Update']);
-                    },
-                    'delete' => static function (string $url): string {
-                        return Html::a('<i class="bi bi-trash"></i>', $url, [
-                            'class' => 'btn btn-sm btn-outline-danger',
-                            'title' => 'Delete',
-                            'data-method' => 'post',
-                            'data-confirm' => 'Are you sure you want to delete this item?',
-                        ]);
-                    },
-                ],
+                'format'         => 'raw',
+                'contentOptions' => ['class' => 'text-end'],
+                'value'          => static fn(User $model): string => Html::a('Details', ['view', 'id' => $model->id], ['class' => 'btn btn-sm btn-outline-secondary']),
             ],
         ],
         'pager' => [
