@@ -155,6 +155,7 @@ Kanały RSS pod tablice: `/pinterest/all.rss`, `/pinterest/<slug-tematu>.rss` (t
 - Ikony: **Phosphor** (self-hosted podzbiór, `frontend/assets/IconAsset.php`, `css/icons.css`): `<i class="ph ph-heart">`, `ph-fill`, `ph-duotone`.
   Po dodaniu nowej ikony w kodzie przebuduj podzbiór: `python3 tools/icons/build.py <ścieżka do @phosphor-icons/web/src>` (instrukcja w pliku).
   Ikony tylko funkcjonalne (wyszukiwarka, zamknij, strzałki, serce/pudełko, gwiazdki, alerty, parametry na kafelkach) — **bez ikon w nagłówkach, menu, przyciskach z tekstem i listach** (11.2026 usunięte jako ozdobniki).
+- Ikona i ekran startowy zainstalowanej aplikacji: `site.webmanifest` + `app-icon-*.png` z `tools/icons/app-icon.py` (`dark` = obecna, `yellow` = odłożony wariant B z żółtą ścianą klocka, Damian może do niego wrócić). `background_color` musi równać się tłu ikony.
 - Assety: `frontend/assets/AppAsset.php` (Bootstrap 5, select2, venobox, Chart.js 4 z CDN — gotowe do wykresów).
 - Galeria zestawu: `modules/lego/views/lego/_gallery.php` + `css/set-gallery.css` + `js/set-gallery.js` (listwa miniatur, pełny ekran `<dialog>`, Wstecz zamyka). Kolejność i rodzaj zdjęć (zestaw / w akcji / pudełko / wymiary, z nazwy pliku): `common/components/SetGallery`. Miniaturki 240 px: `SetImage::getThumbUrl()` (gotowe na serwerze Brickset, adres z reguły); w widokach zawsze z `data-full` i powrotem do dużego zdjęcia przy błędzie.
 - CSS per strona rejestrowany w widoku (`registerCssFile('@web/css/x.css', ['depends' => [AppAsset::class]])`).
